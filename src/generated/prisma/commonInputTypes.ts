@@ -304,6 +304,23 @@ export type EnumTipoReferenciaWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumTipoReferenciaFilter<$PrismaModel>
 }
 
+export type EnumTipoArchivoCvFilter<$PrismaModel = never> = {
+  equals?: $Enums.TipoArchivoCv | Prisma.EnumTipoArchivoCvFieldRefInput<$PrismaModel>
+  in?: $Enums.TipoArchivoCv[] | Prisma.ListEnumTipoArchivoCvFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TipoArchivoCv[] | Prisma.ListEnumTipoArchivoCvFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTipoArchivoCvFilter<$PrismaModel> | $Enums.TipoArchivoCv
+}
+
+export type EnumTipoArchivoCvWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TipoArchivoCv | Prisma.EnumTipoArchivoCvFieldRefInput<$PrismaModel>
+  in?: $Enums.TipoArchivoCv[] | Prisma.ListEnumTipoArchivoCvFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TipoArchivoCv[] | Prisma.ListEnumTipoArchivoCvFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTipoArchivoCvWithAggregatesFilter<$PrismaModel> | $Enums.TipoArchivoCv
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTipoArchivoCvFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTipoArchivoCvFilter<$PrismaModel>
+}
+
 export type EnumEstadoOfertaFilter<$PrismaModel = never> = {
   equals?: $Enums.EstadoOferta | Prisma.EnumEstadoOfertaFieldRefInput<$PrismaModel>
   in?: $Enums.EstadoOferta[] | Prisma.ListEnumEstadoOfertaFieldRefInput<$PrismaModel>
@@ -717,6 +734,23 @@ export type NestedEnumTipoReferenciaWithAggregatesFilter<$PrismaModel = never> =
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumTipoReferenciaFilter<$PrismaModel>
   _max?: Prisma.NestedEnumTipoReferenciaFilter<$PrismaModel>
+}
+
+export type NestedEnumTipoArchivoCvFilter<$PrismaModel = never> = {
+  equals?: $Enums.TipoArchivoCv | Prisma.EnumTipoArchivoCvFieldRefInput<$PrismaModel>
+  in?: $Enums.TipoArchivoCv[] | Prisma.ListEnumTipoArchivoCvFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TipoArchivoCv[] | Prisma.ListEnumTipoArchivoCvFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTipoArchivoCvFilter<$PrismaModel> | $Enums.TipoArchivoCv
+}
+
+export type NestedEnumTipoArchivoCvWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TipoArchivoCv | Prisma.EnumTipoArchivoCvFieldRefInput<$PrismaModel>
+  in?: $Enums.TipoArchivoCv[] | Prisma.ListEnumTipoArchivoCvFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TipoArchivoCv[] | Prisma.ListEnumTipoArchivoCvFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTipoArchivoCvWithAggregatesFilter<$PrismaModel> | $Enums.TipoArchivoCv
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTipoArchivoCvFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTipoArchivoCvFilter<$PrismaModel>
 }
 
 export type NestedEnumEstadoOfertaFilter<$PrismaModel = never> = {

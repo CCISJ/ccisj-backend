@@ -46,6 +46,7 @@ export const fileSelect = {
   nombreArchivo: true,
   descripcion: true,
   fechaActualizacion: true,
+  tipo: true,
 } as const;
 
 /**
@@ -225,7 +226,11 @@ export function countFiles(postulanteId: number) {
 
 export function createFiles(
   postulanteId: number,
-  files: { archivoUrl: string; nombreArchivo: string }[],
+  files: {
+    archivoUrl: string;
+    nombreArchivo: string;
+    tipo: 'CV' | 'CERTIFICADO';
+  }[],
 ) {
   return prisma.cv.createManyAndReturn({
     data: files.map((file) => ({ ...file, postulanteId })),

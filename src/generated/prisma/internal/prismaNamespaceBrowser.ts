@@ -241,7 +241,8 @@ export const CvScalarFieldEnum = {
   archivoUrl: 'archivoUrl',
   nombreArchivo: 'nombreArchivo',
   descripcion: 'descripcion',
-  fechaActualizacion: 'fechaActualizacion'
+  fechaActualizacion: 'fechaActualizacion',
+  tipo: 'tipo'
 } as const
 
 export type CvScalarFieldEnum = (typeof CvScalarFieldEnum)[keyof typeof CvScalarFieldEnum]

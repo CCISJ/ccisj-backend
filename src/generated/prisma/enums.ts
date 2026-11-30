@@ -62,6 +62,14 @@ export const TipoReferencia = {
 export type TipoReferencia = (typeof TipoReferencia)[keyof typeof TipoReferencia]
 
 
+export const TipoArchivoCv = {
+  CV: 'CV',
+  CERTIFICADO: 'CERTIFICADO'
+} as const
+
+export type TipoArchivoCv = (typeof TipoArchivoCv)[keyof typeof TipoArchivoCv]
+
+
 export const TipoNotificacion = {
   NORMAL: 'NORMAL',
   EMERGENTE: 'EMERGENTE'

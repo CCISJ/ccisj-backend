@@ -2477,7 +2477,8 @@ export const CvScalarFieldEnum = {
   archivoUrl: 'archivoUrl',
   nombreArchivo: 'nombreArchivo',
   descripcion: 'descripcion',
-  fechaActualizacion: 'fechaActualizacion'
+  fechaActualizacion: 'fechaActualizacion',
+  tipo: 'tipo'
 } as const
 
 export type CvScalarFieldEnum = (typeof CvScalarFieldEnum)[keyof typeof CvScalarFieldEnum]
@@ -2835,6 +2836,20 @@ export type EnumTipoReferenciaFieldRefInput<$PrismaModel> = FieldRefInputType<$P
  * Reference to a field of type 'TipoReferencia[]'
  */
 export type ListEnumTipoReferenciaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TipoReferencia[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TipoArchivoCv'
+ */
+export type EnumTipoArchivoCvFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TipoArchivoCv'>
+    
+
+
+/**
+ * Reference to a field of type 'TipoArchivoCv[]'
+ */
+export type ListEnumTipoArchivoCvFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TipoArchivoCv[]'>
     
 
 

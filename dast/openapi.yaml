@@ -550,7 +550,7 @@ paths:
   /postulantes/me/cv/archivos:
     post:
       tags: [Postulantes]
-      summary: Sube uno o varios CV en PDF del postulante de la sesión.
+      summary: Sube uno o varios PDF (CV o certificados) del postulante de la sesión.
       requestBody:
         required: true
         content:
@@ -563,6 +563,11 @@ paths:
                   type: array
                   items: { type: string, format: binary }
                   description: Hasta 5 PDF por subida, de hasta 5 MB cada uno.
+                tipo:
+                  type: string
+                  enum: [CV, CERTIFICADO]
+                  example: CV
+                  description: Qué son los archivos. Sin este campo, son CV.
       responses:
         '201': { description: CV subidos. }
         '400': { $ref: '#/components/responses/DatosInvalidos' }
