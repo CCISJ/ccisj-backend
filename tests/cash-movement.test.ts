@@ -642,6 +642,86 @@ describe('Movimientos de caja', () => {
         .set('Cookie', admin.cookie);
     }
 
+    it('filtra por socio: solo los ingresos de sus pagos de cuota (RF-63)', async () => {
+      const admin = await createAdmin();
+      const [socioA, socioB] = await Promise.all([
+        createMember(),
+        createMember(),
+      ]);
+
+      createdUserIds.push(admin.userId);
+
+      const feeCategory = await prisma.categoriaCaja.findUniqueOrThrow({
+        where: { nombre_tipo: { nombre: 'Cuotas de socios', tipo: 'INGRESO' } },
+      });
+
+      try {
+        const ingresoDe = async (socioId: number, concepto: string) => {
+          const pago = await prisma.pagoCuota.create({
+            data: {
+              socioId,
+              registradoPorId: admin.userId,
+              importe: 100,
+              fechaPago: new Date(),
+              medioPago: 'EFECTIVO',
+            },
+          });
+
+          const movement = await prisma.movimientoCaja.create({
+            data: {
+              tipo: 'INGRESO',
+              categoriaId: feeCategory.id,
+              concepto,
+              importe: 100,
+              fecha: new Date(),
+              registradoPorId: admin.userId,
+              pagoCuotaId: pago.id,
+            },
+          });
+
+          createdMovementIds.push(movement.id);
+
+          return movement.id;
+        };
+
+        const deA = await ingresoDe(socioA.socioId, 'Pago de cuota socio A');
+        await ingresoDe(socioB.socioId, 'Pago de cuota socio B');
+
+        const response = await request(app)
+          .get(`/caja/movimientos?socioId=${socioA.socioId}`)
+          .set('Cookie', admin.cookie);
+
+        expect(response.status).toBe(200);
+        expect(response.body.map((m: { id: number }) => m.id)).toEqual([deA]);
+        expect(response.body[0].pagoCuota.socio.id).toBe(socioA.socioId);
+
+        // Un socio sin pagos: lista vacía, no todos los movimientos.
+        const sinPagos = await createMember();
+        createdUserIds.push(sinPagos.userId);
+
+        const empty = await request(app)
+          .get(`/caja/movimientos?socioId=${sinPagos.socioId}`)
+          .set('Cookie', admin.cookie);
+
+        expect(empty.body).toEqual([]);
+      } finally {
+        await deleteMemberPayments([socioA.socioId, socioB.socioId]);
+        await deleteUsers([socioA.userId, socioB.userId]);
+      }
+    });
+
+    it('rechaza un socio que no es un número válido', async () => {
+      for (const socioId of ['abc', '0', '-3', '1.5']) {
+        const response = await pedirMovimientos(`?socioId=${socioId}`);
+
+        expect({ socioId, status: response.status }).toEqual({
+          socioId,
+          status: 400,
+        });
+        expect(response.body.message).toBe('El socio no es válido');
+      }
+    });
+
     it('acepta un filtro normal', async () => {
       const response = await pedirMovimientos('?tipo=INGRESO');
 

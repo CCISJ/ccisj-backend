@@ -21,6 +21,7 @@ export async function getMovements(req: AuthRequest, res: Response) {
     const tipo = singleQueryParam(req.query.tipo, 'tipo');
     const categoriaId = singleQueryParam(req.query.categoriaId, 'categoriaId');
     const buscar = singleQueryParam(req.query.buscar, 'buscar');
+    const socioId = singleQueryParam(req.query.socioId, 'socioId');
 
     // El tipo se estrecha acá en lugar de castearlo: el `as 'INGRESO' |
     // 'EGRESO'` que había antes le afirmaba al compilador algo que nadie
@@ -36,6 +37,7 @@ export async function getMovements(req: AuthRequest, res: Response) {
       tipo,
       categoriaId: categoriaId ? Number(categoriaId) : undefined,
       buscar,
+      socioId: socioId ? Number(socioId) : undefined,
     });
 
     return res.json(movements);

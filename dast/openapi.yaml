@@ -1271,6 +1271,11 @@ paths:
           schema: { type: integer, example: 1 }
           x-fixture: cajaCategoria
         - { name: buscar, in: query, schema: { type: string, example: salón } }
+        - name: socioId
+          in: query
+          description: Solo los ingresos por pagos de cuota de ese socio.
+          schema: { type: integer, example: 1 }
+          x-fixture: socio
       responses:
         '200': { description: Lista de movimientos. }
         '400': { $ref: '#/components/responses/DatosInvalidos' }
