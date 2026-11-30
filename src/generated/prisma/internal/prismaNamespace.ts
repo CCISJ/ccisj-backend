@@ -412,6 +412,7 @@ export const ModelName = {
   Oferta: 'Oferta',
   OfertaCategoria: 'OfertaCategoria',
   Postulacion: 'Postulacion',
+  HistorialPostulacion: 'HistorialPostulacion',
   ConfiguracionCuota: 'ConfiguracionCuota',
   AjusteCuotaSocio: 'AjusteCuotaSocio',
   Cuota: 'Cuota',
@@ -436,7 +437,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "envioEmail" | "usuario" | "notificacion" | "notificacionUsuario" | "socio" | "postulante" | "estudio" | "experienciaLaboral" | "referencia" | "cv" | "categoria" | "postulanteCategoria" | "oferta" | "ofertaCategoria" | "postulacion" | "configuracionCuota" | "ajusteCuotaSocio" | "cuota" | "pagoCuota" | "pagoCuotaDetalle" | "categoriaCaja" | "movimientoCaja" | "gestion" | "archivoGestion"
+    modelProps: "envioEmail" | "usuario" | "notificacion" | "notificacionUsuario" | "socio" | "postulante" | "estudio" | "experienciaLaboral" | "referencia" | "cv" | "categoria" | "postulanteCategoria" | "oferta" | "ofertaCategoria" | "postulacion" | "historialPostulacion" | "configuracionCuota" | "ajusteCuotaSocio" | "cuota" | "pagoCuota" | "pagoCuotaDetalle" | "categoriaCaja" | "movimientoCaja" | "gestion" | "archivoGestion"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1550,6 +1551,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    HistorialPostulacion: {
+      payload: Prisma.$HistorialPostulacionPayload<ExtArgs>
+      fields: Prisma.HistorialPostulacionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HistorialPostulacionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialPostulacionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HistorialPostulacionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialPostulacionPayload>
+        }
+        findFirst: {
+          args: Prisma.HistorialPostulacionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialPostulacionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HistorialPostulacionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialPostulacionPayload>
+        }
+        findMany: {
+          args: Prisma.HistorialPostulacionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialPostulacionPayload>[]
+        }
+        create: {
+          args: Prisma.HistorialPostulacionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialPostulacionPayload>
+        }
+        createMany: {
+          args: Prisma.HistorialPostulacionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HistorialPostulacionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialPostulacionPayload>[]
+        }
+        delete: {
+          args: Prisma.HistorialPostulacionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialPostulacionPayload>
+        }
+        update: {
+          args: Prisma.HistorialPostulacionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialPostulacionPayload>
+        }
+        deleteMany: {
+          args: Prisma.HistorialPostulacionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HistorialPostulacionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HistorialPostulacionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialPostulacionPayload>[]
+        }
+        upsert: {
+          args: Prisma.HistorialPostulacionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialPostulacionPayload>
+        }
+        aggregate: {
+          args: Prisma.HistorialPostulacionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHistorialPostulacion>
+        }
+        groupBy: {
+          args: Prisma.HistorialPostulacionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HistorialPostulacionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HistorialPostulacionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HistorialPostulacionCountAggregateOutputType> | number
+        }
+      }
+    }
     ConfiguracionCuota: {
       payload: Prisma.$ConfiguracionCuotaPayload<ExtArgs>
       fields: Prisma.ConfiguracionCuotaFieldRefs
@@ -2465,6 +2540,16 @@ export const PostulacionScalarFieldEnum = {
 export type PostulacionScalarFieldEnum = (typeof PostulacionScalarFieldEnum)[keyof typeof PostulacionScalarFieldEnum]
 
 
+export const HistorialPostulacionScalarFieldEnum = {
+  id: 'id',
+  postulacionId: 'postulacionId',
+  estado: 'estado',
+  fecha: 'fecha'
+} as const
+
+export type HistorialPostulacionScalarFieldEnum = (typeof HistorialPostulacionScalarFieldEnum)[keyof typeof HistorialPostulacionScalarFieldEnum]
+
+
 export const ConfiguracionCuotaScalarFieldEnum = {
   id: 'id',
   importeBase: 'importeBase',
@@ -3031,6 +3116,7 @@ export type GlobalOmitConfig = {
   oferta?: Prisma.OfertaOmit
   ofertaCategoria?: Prisma.OfertaCategoriaOmit
   postulacion?: Prisma.PostulacionOmit
+  historialPostulacion?: Prisma.HistorialPostulacionOmit
   configuracionCuota?: Prisma.ConfiguracionCuotaOmit
   ajusteCuotaSocio?: Prisma.AjusteCuotaSocioOmit
   cuota?: Prisma.CuotaOmit

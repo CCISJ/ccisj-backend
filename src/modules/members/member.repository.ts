@@ -267,12 +267,19 @@ export function remove(
           oferta: { socioId: id },
         },
         data: { estado: 'FINALIZADA' },
-        select: { ofertaId: true, postulanteId: true },
+        select: { id: true, ofertaId: true, postulanteId: true },
       });
 
       const avisos: { notificacionId: number; usuarioIds: number[] }[] = [];
 
       if (finalized.length === 0) return avisos;
+
+      await tx.historialPostulacion.createMany({
+        data: finalized.map((a) => ({
+          postulacionId: a.id,
+          estado: 'FINALIZADA' as const,
+        })),
+      });
 
       const offers = await tx.oferta.findMany({
         where: { id: { in: [...new Set(finalized.map((a) => a.ofertaId))] } },

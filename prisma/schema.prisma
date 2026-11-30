@@ -392,9 +392,26 @@ model Postulacion {
   oferta     Oferta     @relation(fields: [ofertaId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_postulacion_oferta")
   cv         Cv?        @relation(fields: [cvId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "fk_postulacion_cv")
   postulante Postulante @relation(fields: [postulanteId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_postulacion_postulante")
+  historial  HistorialPostulacion[]
 
   @@unique([ofertaId, postulanteId], map: "uq_postulacion")
   @@map("postulacion")
+}
+
+/// Cada estado por el que pasó una postulación, con su fecha (RF-39). Se
+/// escribe en la misma transacción que el cambio de estado. Las postulaciones
+/// anteriores a este historial arrancan con una sola fila: el estado que
+/// tenían al crearse la tabla.
+model HistorialPostulacion {
+  id            Int               @id @default(autoincrement())
+  postulacionId Int               @map("postulacion_id")
+  estado        EstadoPostulacion
+  fecha         DateTime          @default(now()) @db.Timestamp(6)
+
+  postulacion Postulacion @relation(fields: [postulacionId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_historial_postulacion")
+
+  @@index([postulacionId, fecha], map: "idx_historial_postulacion")
+  @@map("historial_postulacion")
 }
 
 model ConfiguracionCuota {

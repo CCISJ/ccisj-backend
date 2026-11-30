@@ -66,6 +66,7 @@ export const ModelName = {
   Oferta: 'Oferta',
   OfertaCategoria: 'OfertaCategoria',
   Postulacion: 'Postulacion',
+  HistorialPostulacion: 'HistorialPostulacion',
   ConfiguracionCuota: 'ConfiguracionCuota',
   AjusteCuotaSocio: 'AjusteCuotaSocio',
   Cuota: 'Cuota',
@@ -301,6 +302,16 @@ export const PostulacionScalarFieldEnum = {
 } as const
 
 export type PostulacionScalarFieldEnum = (typeof PostulacionScalarFieldEnum)[keyof typeof PostulacionScalarFieldEnum]
+
+
+export const HistorialPostulacionScalarFieldEnum = {
+  id: 'id',
+  postulacionId: 'postulacionId',
+  estado: 'estado',
+  fecha: 'fecha'
+} as const
+
+export type HistorialPostulacionScalarFieldEnum = (typeof HistorialPostulacionScalarFieldEnum)[keyof typeof HistorialPostulacionScalarFieldEnum]
 
 
 export const ConfiguracionCuotaScalarFieldEnum = {

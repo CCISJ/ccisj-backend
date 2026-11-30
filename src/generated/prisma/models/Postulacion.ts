@@ -247,6 +247,7 @@ export type PostulacionWhereInput = {
   oferta?: Prisma.XOR<Prisma.OfertaScalarRelationFilter, Prisma.OfertaWhereInput>
   cv?: Prisma.XOR<Prisma.CvNullableScalarRelationFilter, Prisma.CvWhereInput> | null
   postulante?: Prisma.XOR<Prisma.PostulanteScalarRelationFilter, Prisma.PostulanteWhereInput>
+  historial?: Prisma.HistorialPostulacionListRelationFilter
 }
 
 export type PostulacionOrderByWithRelationInput = {
@@ -260,6 +261,7 @@ export type PostulacionOrderByWithRelationInput = {
   oferta?: Prisma.OfertaOrderByWithRelationInput
   cv?: Prisma.CvOrderByWithRelationInput
   postulante?: Prisma.PostulanteOrderByWithRelationInput
+  historial?: Prisma.HistorialPostulacionOrderByRelationAggregateInput
 }
 
 export type PostulacionWhereUniqueInput = Prisma.AtLeast<{
@@ -277,6 +279,7 @@ export type PostulacionWhereUniqueInput = Prisma.AtLeast<{
   oferta?: Prisma.XOR<Prisma.OfertaScalarRelationFilter, Prisma.OfertaWhereInput>
   cv?: Prisma.XOR<Prisma.CvNullableScalarRelationFilter, Prisma.CvWhereInput> | null
   postulante?: Prisma.XOR<Prisma.PostulanteScalarRelationFilter, Prisma.PostulanteWhereInput>
+  historial?: Prisma.HistorialPostulacionListRelationFilter
 }, "id" | "ofertaId_postulanteId">
 
 export type PostulacionOrderByWithAggregationInput = {
@@ -314,6 +317,7 @@ export type PostulacionCreateInput = {
   oferta: Prisma.OfertaCreateNestedOneWithoutPostulacionesInput
   cv?: Prisma.CvCreateNestedOneWithoutPostulacionesInput
   postulante: Prisma.PostulanteCreateNestedOneWithoutPostulacionesInput
+  historial?: Prisma.HistorialPostulacionCreateNestedManyWithoutPostulacionInput
 }
 
 export type PostulacionUncheckedCreateInput = {
@@ -324,6 +328,7 @@ export type PostulacionUncheckedCreateInput = {
   estado?: $Enums.EstadoPostulacion
   observaciones?: string | null
   cvId?: number | null
+  historial?: Prisma.HistorialPostulacionUncheckedCreateNestedManyWithoutPostulacionInput
 }
 
 export type PostulacionUpdateInput = {
@@ -333,6 +338,7 @@ export type PostulacionUpdateInput = {
   oferta?: Prisma.OfertaUpdateOneRequiredWithoutPostulacionesNestedInput
   cv?: Prisma.CvUpdateOneWithoutPostulacionesNestedInput
   postulante?: Prisma.PostulanteUpdateOneRequiredWithoutPostulacionesNestedInput
+  historial?: Prisma.HistorialPostulacionUpdateManyWithoutPostulacionNestedInput
 }
 
 export type PostulacionUncheckedUpdateInput = {
@@ -343,6 +349,7 @@ export type PostulacionUncheckedUpdateInput = {
   estado?: Prisma.EnumEstadoPostulacionFieldUpdateOperationsInput | $Enums.EstadoPostulacion
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cvId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  historial?: Prisma.HistorialPostulacionUncheckedUpdateManyWithoutPostulacionNestedInput
 }
 
 export type PostulacionCreateManyInput = {
@@ -428,6 +435,11 @@ export type PostulacionSumOrderByAggregateInput = {
   ofertaId?: Prisma.SortOrder
   postulanteId?: Prisma.SortOrder
   cvId?: Prisma.SortOrder
+}
+
+export type PostulacionScalarRelationFilter = {
+  is?: Prisma.PostulacionWhereInput
+  isNot?: Prisma.PostulacionWhereInput
 }
 
 export type PostulacionCreateNestedManyWithoutPostulanteInput = {
@@ -560,12 +572,27 @@ export type EnumEstadoPostulacionFieldUpdateOperationsInput = {
   set?: $Enums.EstadoPostulacion
 }
 
+export type PostulacionCreateNestedOneWithoutHistorialInput = {
+  create?: Prisma.XOR<Prisma.PostulacionCreateWithoutHistorialInput, Prisma.PostulacionUncheckedCreateWithoutHistorialInput>
+  connectOrCreate?: Prisma.PostulacionCreateOrConnectWithoutHistorialInput
+  connect?: Prisma.PostulacionWhereUniqueInput
+}
+
+export type PostulacionUpdateOneRequiredWithoutHistorialNestedInput = {
+  create?: Prisma.XOR<Prisma.PostulacionCreateWithoutHistorialInput, Prisma.PostulacionUncheckedCreateWithoutHistorialInput>
+  connectOrCreate?: Prisma.PostulacionCreateOrConnectWithoutHistorialInput
+  upsert?: Prisma.PostulacionUpsertWithoutHistorialInput
+  connect?: Prisma.PostulacionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PostulacionUpdateToOneWithWhereWithoutHistorialInput, Prisma.PostulacionUpdateWithoutHistorialInput>, Prisma.PostulacionUncheckedUpdateWithoutHistorialInput>
+}
+
 export type PostulacionCreateWithoutPostulanteInput = {
   fechaPostulacion?: Date | string
   estado?: $Enums.EstadoPostulacion
   observaciones?: string | null
   oferta: Prisma.OfertaCreateNestedOneWithoutPostulacionesInput
   cv?: Prisma.CvCreateNestedOneWithoutPostulacionesInput
+  historial?: Prisma.HistorialPostulacionCreateNestedManyWithoutPostulacionInput
 }
 
 export type PostulacionUncheckedCreateWithoutPostulanteInput = {
@@ -575,6 +602,7 @@ export type PostulacionUncheckedCreateWithoutPostulanteInput = {
   estado?: $Enums.EstadoPostulacion
   observaciones?: string | null
   cvId?: number | null
+  historial?: Prisma.HistorialPostulacionUncheckedCreateNestedManyWithoutPostulacionInput
 }
 
 export type PostulacionCreateOrConnectWithoutPostulanteInput = {
@@ -622,6 +650,7 @@ export type PostulacionCreateWithoutCvInput = {
   observaciones?: string | null
   oferta: Prisma.OfertaCreateNestedOneWithoutPostulacionesInput
   postulante: Prisma.PostulanteCreateNestedOneWithoutPostulacionesInput
+  historial?: Prisma.HistorialPostulacionCreateNestedManyWithoutPostulacionInput
 }
 
 export type PostulacionUncheckedCreateWithoutCvInput = {
@@ -631,6 +660,7 @@ export type PostulacionUncheckedCreateWithoutCvInput = {
   fechaPostulacion?: Date | string
   estado?: $Enums.EstadoPostulacion
   observaciones?: string | null
+  historial?: Prisma.HistorialPostulacionUncheckedCreateNestedManyWithoutPostulacionInput
 }
 
 export type PostulacionCreateOrConnectWithoutCvInput = {
@@ -665,6 +695,7 @@ export type PostulacionCreateWithoutOfertaInput = {
   observaciones?: string | null
   cv?: Prisma.CvCreateNestedOneWithoutPostulacionesInput
   postulante: Prisma.PostulanteCreateNestedOneWithoutPostulacionesInput
+  historial?: Prisma.HistorialPostulacionCreateNestedManyWithoutPostulacionInput
 }
 
 export type PostulacionUncheckedCreateWithoutOfertaInput = {
@@ -674,6 +705,7 @@ export type PostulacionUncheckedCreateWithoutOfertaInput = {
   estado?: $Enums.EstadoPostulacion
   observaciones?: string | null
   cvId?: number | null
+  historial?: Prisma.HistorialPostulacionUncheckedCreateNestedManyWithoutPostulacionInput
 }
 
 export type PostulacionCreateOrConnectWithoutOfertaInput = {
@@ -702,6 +734,60 @@ export type PostulacionUpdateManyWithWhereWithoutOfertaInput = {
   data: Prisma.XOR<Prisma.PostulacionUpdateManyMutationInput, Prisma.PostulacionUncheckedUpdateManyWithoutOfertaInput>
 }
 
+export type PostulacionCreateWithoutHistorialInput = {
+  fechaPostulacion?: Date | string
+  estado?: $Enums.EstadoPostulacion
+  observaciones?: string | null
+  oferta: Prisma.OfertaCreateNestedOneWithoutPostulacionesInput
+  cv?: Prisma.CvCreateNestedOneWithoutPostulacionesInput
+  postulante: Prisma.PostulanteCreateNestedOneWithoutPostulacionesInput
+}
+
+export type PostulacionUncheckedCreateWithoutHistorialInput = {
+  id?: number
+  ofertaId: number
+  postulanteId: number
+  fechaPostulacion?: Date | string
+  estado?: $Enums.EstadoPostulacion
+  observaciones?: string | null
+  cvId?: number | null
+}
+
+export type PostulacionCreateOrConnectWithoutHistorialInput = {
+  where: Prisma.PostulacionWhereUniqueInput
+  create: Prisma.XOR<Prisma.PostulacionCreateWithoutHistorialInput, Prisma.PostulacionUncheckedCreateWithoutHistorialInput>
+}
+
+export type PostulacionUpsertWithoutHistorialInput = {
+  update: Prisma.XOR<Prisma.PostulacionUpdateWithoutHistorialInput, Prisma.PostulacionUncheckedUpdateWithoutHistorialInput>
+  create: Prisma.XOR<Prisma.PostulacionCreateWithoutHistorialInput, Prisma.PostulacionUncheckedCreateWithoutHistorialInput>
+  where?: Prisma.PostulacionWhereInput
+}
+
+export type PostulacionUpdateToOneWithWhereWithoutHistorialInput = {
+  where?: Prisma.PostulacionWhereInput
+  data: Prisma.XOR<Prisma.PostulacionUpdateWithoutHistorialInput, Prisma.PostulacionUncheckedUpdateWithoutHistorialInput>
+}
+
+export type PostulacionUpdateWithoutHistorialInput = {
+  fechaPostulacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  estado?: Prisma.EnumEstadoPostulacionFieldUpdateOperationsInput | $Enums.EstadoPostulacion
+  observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oferta?: Prisma.OfertaUpdateOneRequiredWithoutPostulacionesNestedInput
+  cv?: Prisma.CvUpdateOneWithoutPostulacionesNestedInput
+  postulante?: Prisma.PostulanteUpdateOneRequiredWithoutPostulacionesNestedInput
+}
+
+export type PostulacionUncheckedUpdateWithoutHistorialInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  ofertaId?: Prisma.IntFieldUpdateOperationsInput | number
+  postulanteId?: Prisma.IntFieldUpdateOperationsInput | number
+  fechaPostulacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  estado?: Prisma.EnumEstadoPostulacionFieldUpdateOperationsInput | $Enums.EstadoPostulacion
+  observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cvId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+}
+
 export type PostulacionCreateManyPostulanteInput = {
   id?: number
   ofertaId: number
@@ -717,6 +803,7 @@ export type PostulacionUpdateWithoutPostulanteInput = {
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oferta?: Prisma.OfertaUpdateOneRequiredWithoutPostulacionesNestedInput
   cv?: Prisma.CvUpdateOneWithoutPostulacionesNestedInput
+  historial?: Prisma.HistorialPostulacionUpdateManyWithoutPostulacionNestedInput
 }
 
 export type PostulacionUncheckedUpdateWithoutPostulanteInput = {
@@ -726,6 +813,7 @@ export type PostulacionUncheckedUpdateWithoutPostulanteInput = {
   estado?: Prisma.EnumEstadoPostulacionFieldUpdateOperationsInput | $Enums.EstadoPostulacion
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cvId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  historial?: Prisma.HistorialPostulacionUncheckedUpdateManyWithoutPostulacionNestedInput
 }
 
 export type PostulacionUncheckedUpdateManyWithoutPostulanteInput = {
@@ -752,6 +840,7 @@ export type PostulacionUpdateWithoutCvInput = {
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oferta?: Prisma.OfertaUpdateOneRequiredWithoutPostulacionesNestedInput
   postulante?: Prisma.PostulanteUpdateOneRequiredWithoutPostulacionesNestedInput
+  historial?: Prisma.HistorialPostulacionUpdateManyWithoutPostulacionNestedInput
 }
 
 export type PostulacionUncheckedUpdateWithoutCvInput = {
@@ -761,6 +850,7 @@ export type PostulacionUncheckedUpdateWithoutCvInput = {
   fechaPostulacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   estado?: Prisma.EnumEstadoPostulacionFieldUpdateOperationsInput | $Enums.EstadoPostulacion
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  historial?: Prisma.HistorialPostulacionUncheckedUpdateManyWithoutPostulacionNestedInput
 }
 
 export type PostulacionUncheckedUpdateManyWithoutCvInput = {
@@ -787,6 +877,7 @@ export type PostulacionUpdateWithoutOfertaInput = {
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cv?: Prisma.CvUpdateOneWithoutPostulacionesNestedInput
   postulante?: Prisma.PostulanteUpdateOneRequiredWithoutPostulacionesNestedInput
+  historial?: Prisma.HistorialPostulacionUpdateManyWithoutPostulacionNestedInput
 }
 
 export type PostulacionUncheckedUpdateWithoutOfertaInput = {
@@ -796,6 +887,7 @@ export type PostulacionUncheckedUpdateWithoutOfertaInput = {
   estado?: Prisma.EnumEstadoPostulacionFieldUpdateOperationsInput | $Enums.EstadoPostulacion
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cvId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  historial?: Prisma.HistorialPostulacionUncheckedUpdateManyWithoutPostulacionNestedInput
 }
 
 export type PostulacionUncheckedUpdateManyWithoutOfertaInput = {
@@ -807,6 +899,35 @@ export type PostulacionUncheckedUpdateManyWithoutOfertaInput = {
   cvId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
+
+/**
+ * Count Type PostulacionCountOutputType
+ */
+
+export type PostulacionCountOutputType = {
+  historial: number
+}
+
+export type PostulacionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  historial?: boolean | PostulacionCountOutputTypeCountHistorialArgs
+}
+
+/**
+ * PostulacionCountOutputType without action
+ */
+export type PostulacionCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PostulacionCountOutputType
+   */
+  select?: Prisma.PostulacionCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * PostulacionCountOutputType without action
+ */
+export type PostulacionCountOutputTypeCountHistorialArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.HistorialPostulacionWhereInput
+}
 
 
 export type PostulacionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -820,6 +941,8 @@ export type PostulacionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   oferta?: boolean | Prisma.OfertaDefaultArgs<ExtArgs>
   cv?: boolean | Prisma.Postulacion$cvArgs<ExtArgs>
   postulante?: boolean | Prisma.PostulanteDefaultArgs<ExtArgs>
+  historial?: boolean | Prisma.Postulacion$historialArgs<ExtArgs>
+  _count?: boolean | Prisma.PostulacionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["postulacion"]>
 
 export type PostulacionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -863,6 +986,8 @@ export type PostulacionInclude<ExtArgs extends runtime.Types.Extensions.Internal
   oferta?: boolean | Prisma.OfertaDefaultArgs<ExtArgs>
   cv?: boolean | Prisma.Postulacion$cvArgs<ExtArgs>
   postulante?: boolean | Prisma.PostulanteDefaultArgs<ExtArgs>
+  historial?: boolean | Prisma.Postulacion$historialArgs<ExtArgs>
+  _count?: boolean | Prisma.PostulacionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PostulacionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   oferta?: boolean | Prisma.OfertaDefaultArgs<ExtArgs>
@@ -881,6 +1006,7 @@ export type $PostulacionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     oferta: Prisma.$OfertaPayload<ExtArgs>
     cv: Prisma.$CvPayload<ExtArgs> | null
     postulante: Prisma.$PostulantePayload<ExtArgs>
+    historial: Prisma.$HistorialPostulacionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1287,6 +1413,7 @@ export interface Prisma__PostulacionClient<T, Null = never, ExtArgs extends runt
   oferta<T extends Prisma.OfertaDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OfertaDefaultArgs<ExtArgs>>): Prisma.Prisma__OfertaClient<runtime.Types.Result.GetResult<Prisma.$OfertaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   cv<T extends Prisma.Postulacion$cvArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Postulacion$cvArgs<ExtArgs>>): Prisma.Prisma__CvClient<runtime.Types.Result.GetResult<Prisma.$CvPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   postulante<T extends Prisma.PostulanteDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PostulanteDefaultArgs<ExtArgs>>): Prisma.Prisma__PostulanteClient<runtime.Types.Result.GetResult<Prisma.$PostulantePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  historial<T extends Prisma.Postulacion$historialArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Postulacion$historialArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HistorialPostulacionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1740,6 +1867,30 @@ export type Postulacion$cvArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   include?: Prisma.CvInclude<ExtArgs> | null
   where?: Prisma.CvWhereInput
+}
+
+/**
+ * Postulacion.historial
+ */
+export type Postulacion$historialArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HistorialPostulacion
+   */
+  select?: Prisma.HistorialPostulacionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the HistorialPostulacion
+   */
+  omit?: Prisma.HistorialPostulacionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HistorialPostulacionInclude<ExtArgs> | null
+  where?: Prisma.HistorialPostulacionWhereInput
+  orderBy?: Prisma.HistorialPostulacionOrderByWithRelationInput | Prisma.HistorialPostulacionOrderByWithRelationInput[]
+  cursor?: Prisma.HistorialPostulacionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.HistorialPostulacionScalarFieldEnum | Prisma.HistorialPostulacionScalarFieldEnum[]
 }
 
 /**
