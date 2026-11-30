@@ -56,6 +56,9 @@ export async function findCashMovements(filters: CashMovementFilters = {}) {
       },
       tipo: filters.tipo,
       categoriaId: filters.categoriaId,
+      ...(filters.socioId !== undefined && {
+        pagoCuota: { socioId: filters.socioId },
+      }),
       concepto: filters.buscar
         ? {
             contains: escapeLike(filters.buscar),

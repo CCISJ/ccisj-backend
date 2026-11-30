@@ -36,6 +36,13 @@ export async function getCashMovements(filters: CashMovementFilters = {}) {
   }
 
   if (
+    filters.socioId !== undefined &&
+    (!Number.isSafeInteger(filters.socioId) || filters.socioId <= 0)
+  ) {
+    throw new Error('El socio no es válido');
+  }
+
+  if (
     filters.desde &&
     (!(filters.desde instanceof Date) || Number.isNaN(filters.desde.getTime()))
   ) {
