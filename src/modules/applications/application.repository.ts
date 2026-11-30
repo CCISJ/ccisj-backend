@@ -2,7 +2,14 @@ import { prisma } from '@/config/prisma';
 import { cvDataSelect, fileSelect } from '@/modules/applicants/cv.repository';
 import type { ApplicationStatus } from '@/types/application.type';
 
+/** Los estados por los que pasó, del primero al último (RF-39). */
+const historySelect = {
+  select: { estado: true, fecha: true },
+  orderBy: [{ fecha: 'asc' as const }, { id: 'asc' as const }],
+};
+
 const applicationInclude = {
+  historial: historySelect,
   oferta: {
     select: {
       id: true,
@@ -35,6 +42,7 @@ export function findAll() {
 }
 
 const accessibleApplicationSelect = {
+  historial: historySelect,
   id: true,
   ofertaId: true,
   postulanteId: true,
@@ -86,11 +94,15 @@ export function create(data: {
   cvId?: number;
 }) {
   return prisma.postulacion.create({
-    data,
+    data: { ...data, historial: { create: { estado: 'ENVIADA' } } },
     include: applicationInclude,
   });
 }
 
+/**
+ * Lo que edita la administración. Si cambia el estado, también queda en el
+ * historial, en la misma transacción.
+ */
 export function update(
   id: number,
   data: {
@@ -98,10 +110,23 @@ export function update(
     observaciones?: string;
   },
 ) {
-  return prisma.postulacion.update({
-    where: { id },
-    data,
-    include: applicationInclude,
+  return prisma.$transaction(async (tx) => {
+    const before = await tx.postulacion.findUniqueOrThrow({
+      where: { id },
+      select: { estado: true },
+    });
+
+    if (data.estado !== undefined && data.estado !== before.estado) {
+      await tx.historialPostulacion.create({
+        data: { postulacionId: id, estado: data.estado },
+      });
+    }
+
+    return tx.postulacion.update({
+      where: { id },
+      data,
+      include: applicationInclude,
+    });
   });
 }
 
@@ -121,21 +146,28 @@ export async function reactivate(data: {
   observaciones?: string;
   cvId?: number;
 }) {
-  const { count } = await prisma.postulacion.updateMany({
-    where: { id: data.id, estado: 'RETIRADA' },
-    data: {
-      estado: 'ENVIADA',
-      fechaPostulacion: new Date(),
-      observaciones: data.observaciones ?? null,
-      cvId: data.cvId ?? null,
-    },
-  });
+  return prisma.$transaction(async (tx) => {
+    const { count } = await tx.postulacion.updateMany({
+      where: { id: data.id, estado: 'RETIRADA' },
+      data: {
+        estado: 'ENVIADA',
+        fechaPostulacion: new Date(),
+        observaciones: data.observaciones ?? null,
+        cvId: data.cvId ?? null,
+      },
+    });
 
-  if (count === 0) return null;
+    if (count === 0) return null;
 
-  return prisma.postulacion.findUnique({
-    where: { id: data.id },
-    include: applicationInclude,
+    // El historial no se borra: muestra que se retiró y volvió a postularse.
+    await tx.historialPostulacion.create({
+      data: { postulacionId: data.id, estado: 'ENVIADA' },
+    });
+
+    return tx.postulacion.findUnique({
+      where: { id: data.id },
+      include: applicationInclude,
+    });
   });
 }
 
@@ -177,6 +209,7 @@ export function findForWithdraw(id: number) {
 // (no todos los que tiene). Va sin su ruta interna: se abre con un enlace
 // firmado (`GET /postulaciones/recibidas/:id/cv/:cvId`).
 const receivedApplicationSelect = {
+  historial: historySelect,
   id: true,
   fechaPostulacion: true,
   estado: true,
@@ -220,6 +253,7 @@ export function findReceivedById(id: number, socioId: number) {
 // que la publicó, sin datos internos de la oferta ni de su cuenta, y el PDF
 // que mandó (sin su ruta interna; lo abre con su propio enlace firmado).
 const ownApplicationSelect = {
+  historial: historySelect,
   id: true,
   fechaPostulacion: true,
   estado: true,
@@ -331,6 +365,10 @@ export function changeStatus({ id, from, to, notification }: StatusChange) {
     });
 
     if (count === 0) return null;
+
+    await tx.historialPostulacion.create({
+      data: { postulacionId: id, estado: to },
+    });
 
     if (!notification) return { notificacionId: null };
 

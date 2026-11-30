@@ -132,6 +132,7 @@ export async function seedOffers(
       postulanteId: postulanteId,
       estado: 'ENVIADA',
       observaciones: 'Postulación de prueba',
+      historial: { create: { estado: 'ENVIADA' } },
     },
   });
 }

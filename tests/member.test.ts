@@ -994,6 +994,37 @@ describe('Socios', () => {
       ]);
     });
 
+    it('cada postulación finalizada queda con FINALIZADA en su historial (RF-39)', async () => {
+      const finalizadas = await prisma.postulacion.findMany({
+        where: {
+          ofertaId: { in: [offers.activa, offers.cerrada] },
+          estado: 'FINALIZADA',
+        },
+        select: {
+          historial: { select: { estado: true }, orderBy: { id: 'desc' } },
+        },
+      });
+
+      expect(finalizadas.length).toBeGreaterThan(0);
+
+      for (const { historial } of finalizadas) {
+        expect(historial[0]?.estado).toBe('FINALIZADA');
+      }
+
+      // Las que ya estaban resueltas no reciben una fila de más.
+      const seleccionada = await prisma.postulacion.findFirstOrThrow({
+        where: {
+          ofertaId: offers.activa,
+          postulanteId: seleccionado.postulanteId,
+        },
+        select: { historial: { select: { estado: true } } },
+      });
+
+      expect(seleccionada.historial.map((h) => h.estado)).not.toContain(
+        'FINALIZADA',
+      );
+    });
+
     it('avisa a cada postulante activo una vez por oferta finalizada', async () => {
       const notices = await noticesFor(enviada.userId);
 

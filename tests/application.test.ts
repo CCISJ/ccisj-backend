@@ -953,6 +953,59 @@ describe('Applications', () => {
       expect(again.status).toBe(400);
     });
 
+    it('el historial guarda cada estado, también el retiro y la vuelta (RF-39)', async () => {
+      const estados = ['ENVIADA', 'SELECCIONADO', 'RETIRADA', 'ENVIADA'];
+
+      // La empresa lo ve en la postulación recibida...
+      const received = await request(app)
+        .get(`/postulaciones/recibidas/${withdrawId}`)
+        .set('Cookie', socio.cookie);
+
+      expect(received.status).toBe(200);
+      expect(
+        received.body.historial.map((h: { estado: string }) => h.estado),
+      ).toEqual(estados);
+
+      // ...y el postulante en las suyas, con fechas en orden.
+      const mine = await request(app)
+        .get('/postulaciones/mias')
+        .set('Cookie', postulante.cookie);
+
+      const own = mine.body.find((a: { id: number }) => a.id === withdrawId);
+      const fechas = own.historial.map((h: { fecha: string }) =>
+        Date.parse(h.fecha),
+      );
+
+      expect(own.historial.map((h: { estado: string }) => h.estado)).toEqual(
+        estados,
+      );
+      expect([...fechas].sort((a, b) => a - b)).toEqual(fechas);
+    });
+
+    it('repetir el mismo estado no agrega una fila al historial', async () => {
+      const count = () =>
+        prisma.historialPostulacion.count({
+          where: { postulacionId: withdrawId },
+        });
+      const before = await count();
+
+      await request(app)
+        .patch(`/postulaciones/${withdrawId}`)
+        .set('Cookie', admin.cookie)
+        .send({ estado: 'ENVIADA', observaciones: 'Sin cambio de estado' });
+
+      expect(await count()).toBe(before);
+
+      const changed = await request(app)
+        .patch(`/postulaciones/${withdrawId}`)
+        .set('Cookie', admin.cookie)
+        .send({ estado: 'EN_REVISION' });
+
+      expect(changed.status).toBe(200);
+      expect(await count()).toBe(before + 1);
+      expect(changed.body.historial.at(-1).estado).toBe('EN_REVISION');
+    });
+
     it('un socio no puede usar el retiro', async () => {
       const response = await request(app)
         .patch(`/postulaciones/${withdrawId}/retirar`)

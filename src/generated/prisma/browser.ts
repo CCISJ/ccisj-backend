@@ -93,6 +93,14 @@ export type OfertaCategoria = Prisma.OfertaCategoriaModel
  */
 export type Postulacion = Prisma.PostulacionModel
 /**
+ * Model HistorialPostulacion
+ * Cada estado por el que pasó una postulación, con su fecha (RF-39). Se
+ * escribe en la misma transacción que el cambio de estado. Las postulaciones
+ * anteriores a este historial arrancan con una sola fila: el estado que
+ * tenían al crearse la tabla.
+ */
+export type HistorialPostulacion = Prisma.HistorialPostulacionModel
+/**
  * Model ConfiguracionCuota
  * 
  */
