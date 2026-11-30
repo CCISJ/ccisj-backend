@@ -59,7 +59,18 @@ export async function uploadMyCvFiles(req: AuthRequest, res: Response) {
   try {
     const files = Array.isArray(req.files) ? req.files : [];
 
-    const created = await cvService.uploadFiles(ownApplicantId(req), files);
+    // `tipo` llega como campo del formulario multipart, junto a los archivos.
+    const body: unknown = req.body;
+    const tipo =
+      typeof body === 'object' && body !== null && 'tipo' in body
+        ? body.tipo
+        : undefined;
+
+    const created = await cvService.uploadFiles(
+      ownApplicantId(req),
+      files,
+      tipo,
+    );
 
     res.status(201).json(created);
   } catch (error) {

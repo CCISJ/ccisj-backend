@@ -125,15 +125,19 @@ export async function create(data: CreateApplicationData, actor: SessionUser) {
     throw new Error('Postulante no encontrado');
   }
 
-  // El PDF elegido tiene que ser uno del propio postulante.
-  if (cvId !== undefined && !applicant.cvs.some((cv) => cv.id === cvId)) {
+  // Un certificado no es un CV: no se manda a una oferta ni cuenta como CV
+  // para poder postularse (RF-17).
+  const pdfCvs = applicant.cvs.filter((cv) => cv.tipo === 'CV');
+
+  // El PDF elegido tiene que ser un CV del propio postulante.
+  if (cvId !== undefined && !pdfCvs.some((cv) => cv.id === cvId)) {
     throw new Error('El CV elegido no es válido');
   }
 
-  // Alcanza con un PDF o con el CV del formulario (al menos un estudio o una
-  // experiencia laboral).
+  // Alcanza con un CV en PDF o con el CV del formulario (al menos un estudio
+  // o una experiencia laboral).
   const hasCv =
-    applicant.cvs.length > 0 ||
+    pdfCvs.length > 0 ||
     applicant._count.estudios > 0 ||
     applicant._count.experiencias > 0;
 

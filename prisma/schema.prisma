@@ -55,6 +55,15 @@ enum TipoReferencia {
   @@map("tipo_referencia")
 }
 
+/// Qué es cada PDF que sube el postulante (RF-17): su CV o un certificado
+/// (documentación complementaria). Solo un CV se puede mandar a una oferta.
+enum TipoArchivoCv {
+  CV
+  CERTIFICADO
+
+  @@map("tipo_archivo_cv")
+}
+
 enum TipoNotificacion {
   NORMAL
   EMERGENTE
@@ -297,14 +306,15 @@ model Referencia {
 }
 
 model Cv {
-  id                 Int      @id @default(autoincrement())
-  postulanteId       Int      @map("postulante_id")
+  id                 Int           @id @default(autoincrement())
+  postulanteId       Int           @map("postulante_id")
   // Ruta del PDF dentro de Supabase Storage (no una URL pública).
-  archivoUrl         String?  @map("archivo_url") @db.VarChar(500)
+  archivoUrl         String?       @map("archivo_url") @db.VarChar(500)
   // Nombre con el que el postulante subió el archivo.
-  nombreArchivo      String?  @map("nombre_archivo") @db.VarChar(255)
+  nombreArchivo      String?       @map("nombre_archivo") @db.VarChar(255)
   descripcion        String?
-  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamp(6)
+  fechaActualizacion DateTime      @default(now()) @map("fecha_actualizacion") @db.Timestamp(6)
+  tipo               TipoArchivoCv @default(CV)
 
   postulante    Postulante    @relation(fields: [postulanteId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cv_postulante")
   postulaciones Postulacion[]

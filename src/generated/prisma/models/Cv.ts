@@ -43,6 +43,7 @@ export type CvMinAggregateOutputType = {
   nombreArchivo: string | null
   descripcion: string | null
   fechaActualizacion: Date | null
+  tipo: $Enums.TipoArchivoCv | null
 }
 
 export type CvMaxAggregateOutputType = {
@@ -52,6 +53,7 @@ export type CvMaxAggregateOutputType = {
   nombreArchivo: string | null
   descripcion: string | null
   fechaActualizacion: Date | null
+  tipo: $Enums.TipoArchivoCv | null
 }
 
 export type CvCountAggregateOutputType = {
@@ -61,6 +63,7 @@ export type CvCountAggregateOutputType = {
   nombreArchivo: number
   descripcion: number
   fechaActualizacion: number
+  tipo: number
   _all: number
 }
 
@@ -82,6 +85,7 @@ export type CvMinAggregateInputType = {
   nombreArchivo?: true
   descripcion?: true
   fechaActualizacion?: true
+  tipo?: true
 }
 
 export type CvMaxAggregateInputType = {
@@ -91,6 +95,7 @@ export type CvMaxAggregateInputType = {
   nombreArchivo?: true
   descripcion?: true
   fechaActualizacion?: true
+  tipo?: true
 }
 
 export type CvCountAggregateInputType = {
@@ -100,6 +105,7 @@ export type CvCountAggregateInputType = {
   nombreArchivo?: true
   descripcion?: true
   fechaActualizacion?: true
+  tipo?: true
   _all?: true
 }
 
@@ -196,6 +202,7 @@ export type CvGroupByOutputType = {
   nombreArchivo: string | null
   descripcion: string | null
   fechaActualizacion: Date
+  tipo: $Enums.TipoArchivoCv
   _count: CvCountAggregateOutputType | null
   _avg: CvAvgAggregateOutputType | null
   _sum: CvSumAggregateOutputType | null
@@ -228,6 +235,7 @@ export type CvWhereInput = {
   nombreArchivo?: Prisma.StringNullableFilter<"Cv"> | string | null
   descripcion?: Prisma.StringNullableFilter<"Cv"> | string | null
   fechaActualizacion?: Prisma.DateTimeFilter<"Cv"> | Date | string
+  tipo?: Prisma.EnumTipoArchivoCvFilter<"Cv"> | $Enums.TipoArchivoCv
   postulante?: Prisma.XOR<Prisma.PostulanteScalarRelationFilter, Prisma.PostulanteWhereInput>
   postulaciones?: Prisma.PostulacionListRelationFilter
 }
@@ -239,6 +247,7 @@ export type CvOrderByWithRelationInput = {
   nombreArchivo?: Prisma.SortOrderInput | Prisma.SortOrder
   descripcion?: Prisma.SortOrderInput | Prisma.SortOrder
   fechaActualizacion?: Prisma.SortOrder
+  tipo?: Prisma.SortOrder
   postulante?: Prisma.PostulanteOrderByWithRelationInput
   postulaciones?: Prisma.PostulacionOrderByRelationAggregateInput
 }
@@ -253,6 +262,7 @@ export type CvWhereUniqueInput = Prisma.AtLeast<{
   nombreArchivo?: Prisma.StringNullableFilter<"Cv"> | string | null
   descripcion?: Prisma.StringNullableFilter<"Cv"> | string | null
   fechaActualizacion?: Prisma.DateTimeFilter<"Cv"> | Date | string
+  tipo?: Prisma.EnumTipoArchivoCvFilter<"Cv"> | $Enums.TipoArchivoCv
   postulante?: Prisma.XOR<Prisma.PostulanteScalarRelationFilter, Prisma.PostulanteWhereInput>
   postulaciones?: Prisma.PostulacionListRelationFilter
 }, "id">
@@ -264,6 +274,7 @@ export type CvOrderByWithAggregationInput = {
   nombreArchivo?: Prisma.SortOrderInput | Prisma.SortOrder
   descripcion?: Prisma.SortOrderInput | Prisma.SortOrder
   fechaActualizacion?: Prisma.SortOrder
+  tipo?: Prisma.SortOrder
   _count?: Prisma.CvCountOrderByAggregateInput
   _avg?: Prisma.CvAvgOrderByAggregateInput
   _max?: Prisma.CvMaxOrderByAggregateInput
@@ -281,6 +292,7 @@ export type CvScalarWhereWithAggregatesInput = {
   nombreArchivo?: Prisma.StringNullableWithAggregatesFilter<"Cv"> | string | null
   descripcion?: Prisma.StringNullableWithAggregatesFilter<"Cv"> | string | null
   fechaActualizacion?: Prisma.DateTimeWithAggregatesFilter<"Cv"> | Date | string
+  tipo?: Prisma.EnumTipoArchivoCvWithAggregatesFilter<"Cv"> | $Enums.TipoArchivoCv
 }
 
 export type CvCreateInput = {
@@ -288,6 +300,7 @@ export type CvCreateInput = {
   nombreArchivo?: string | null
   descripcion?: string | null
   fechaActualizacion?: Date | string
+  tipo?: $Enums.TipoArchivoCv
   postulante: Prisma.PostulanteCreateNestedOneWithoutCvsInput
   postulaciones?: Prisma.PostulacionCreateNestedManyWithoutCvInput
 }
@@ -299,6 +312,7 @@ export type CvUncheckedCreateInput = {
   nombreArchivo?: string | null
   descripcion?: string | null
   fechaActualizacion?: Date | string
+  tipo?: $Enums.TipoArchivoCv
   postulaciones?: Prisma.PostulacionUncheckedCreateNestedManyWithoutCvInput
 }
 
@@ -307,6 +321,7 @@ export type CvUpdateInput = {
   nombreArchivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fechaActualizacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tipo?: Prisma.EnumTipoArchivoCvFieldUpdateOperationsInput | $Enums.TipoArchivoCv
   postulante?: Prisma.PostulanteUpdateOneRequiredWithoutCvsNestedInput
   postulaciones?: Prisma.PostulacionUpdateManyWithoutCvNestedInput
 }
@@ -318,6 +333,7 @@ export type CvUncheckedUpdateInput = {
   nombreArchivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fechaActualizacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tipo?: Prisma.EnumTipoArchivoCvFieldUpdateOperationsInput | $Enums.TipoArchivoCv
   postulaciones?: Prisma.PostulacionUncheckedUpdateManyWithoutCvNestedInput
 }
 
@@ -328,6 +344,7 @@ export type CvCreateManyInput = {
   nombreArchivo?: string | null
   descripcion?: string | null
   fechaActualizacion?: Date | string
+  tipo?: $Enums.TipoArchivoCv
 }
 
 export type CvUpdateManyMutationInput = {
@@ -335,6 +352,7 @@ export type CvUpdateManyMutationInput = {
   nombreArchivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fechaActualizacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tipo?: Prisma.EnumTipoArchivoCvFieldUpdateOperationsInput | $Enums.TipoArchivoCv
 }
 
 export type CvUncheckedUpdateManyInput = {
@@ -344,6 +362,7 @@ export type CvUncheckedUpdateManyInput = {
   nombreArchivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fechaActualizacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tipo?: Prisma.EnumTipoArchivoCvFieldUpdateOperationsInput | $Enums.TipoArchivoCv
 }
 
 export type CvListRelationFilter = {
@@ -363,6 +382,7 @@ export type CvCountOrderByAggregateInput = {
   nombreArchivo?: Prisma.SortOrder
   descripcion?: Prisma.SortOrder
   fechaActualizacion?: Prisma.SortOrder
+  tipo?: Prisma.SortOrder
 }
 
 export type CvAvgOrderByAggregateInput = {
@@ -377,6 +397,7 @@ export type CvMaxOrderByAggregateInput = {
   nombreArchivo?: Prisma.SortOrder
   descripcion?: Prisma.SortOrder
   fechaActualizacion?: Prisma.SortOrder
+  tipo?: Prisma.SortOrder
 }
 
 export type CvMinOrderByAggregateInput = {
@@ -386,6 +407,7 @@ export type CvMinOrderByAggregateInput = {
   nombreArchivo?: Prisma.SortOrder
   descripcion?: Prisma.SortOrder
   fechaActualizacion?: Prisma.SortOrder
+  tipo?: Prisma.SortOrder
 }
 
 export type CvSumOrderByAggregateInput = {
@@ -440,6 +462,10 @@ export type CvUncheckedUpdateManyWithoutPostulanteNestedInput = {
   deleteMany?: Prisma.CvScalarWhereInput | Prisma.CvScalarWhereInput[]
 }
 
+export type EnumTipoArchivoCvFieldUpdateOperationsInput = {
+  set?: $Enums.TipoArchivoCv
+}
+
 export type CvCreateNestedOneWithoutPostulacionesInput = {
   create?: Prisma.XOR<Prisma.CvCreateWithoutPostulacionesInput, Prisma.CvUncheckedCreateWithoutPostulacionesInput>
   connectOrCreate?: Prisma.CvCreateOrConnectWithoutPostulacionesInput
@@ -461,6 +487,7 @@ export type CvCreateWithoutPostulanteInput = {
   nombreArchivo?: string | null
   descripcion?: string | null
   fechaActualizacion?: Date | string
+  tipo?: $Enums.TipoArchivoCv
   postulaciones?: Prisma.PostulacionCreateNestedManyWithoutCvInput
 }
 
@@ -470,6 +497,7 @@ export type CvUncheckedCreateWithoutPostulanteInput = {
   nombreArchivo?: string | null
   descripcion?: string | null
   fechaActualizacion?: Date | string
+  tipo?: $Enums.TipoArchivoCv
   postulaciones?: Prisma.PostulacionUncheckedCreateNestedManyWithoutCvInput
 }
 
@@ -509,6 +537,7 @@ export type CvScalarWhereInput = {
   nombreArchivo?: Prisma.StringNullableFilter<"Cv"> | string | null
   descripcion?: Prisma.StringNullableFilter<"Cv"> | string | null
   fechaActualizacion?: Prisma.DateTimeFilter<"Cv"> | Date | string
+  tipo?: Prisma.EnumTipoArchivoCvFilter<"Cv"> | $Enums.TipoArchivoCv
 }
 
 export type CvCreateWithoutPostulacionesInput = {
@@ -516,6 +545,7 @@ export type CvCreateWithoutPostulacionesInput = {
   nombreArchivo?: string | null
   descripcion?: string | null
   fechaActualizacion?: Date | string
+  tipo?: $Enums.TipoArchivoCv
   postulante: Prisma.PostulanteCreateNestedOneWithoutCvsInput
 }
 
@@ -526,6 +556,7 @@ export type CvUncheckedCreateWithoutPostulacionesInput = {
   nombreArchivo?: string | null
   descripcion?: string | null
   fechaActualizacion?: Date | string
+  tipo?: $Enums.TipoArchivoCv
 }
 
 export type CvCreateOrConnectWithoutPostulacionesInput = {
@@ -549,6 +580,7 @@ export type CvUpdateWithoutPostulacionesInput = {
   nombreArchivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fechaActualizacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tipo?: Prisma.EnumTipoArchivoCvFieldUpdateOperationsInput | $Enums.TipoArchivoCv
   postulante?: Prisma.PostulanteUpdateOneRequiredWithoutCvsNestedInput
 }
 
@@ -559,6 +591,7 @@ export type CvUncheckedUpdateWithoutPostulacionesInput = {
   nombreArchivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fechaActualizacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tipo?: Prisma.EnumTipoArchivoCvFieldUpdateOperationsInput | $Enums.TipoArchivoCv
 }
 
 export type CvCreateManyPostulanteInput = {
@@ -567,6 +600,7 @@ export type CvCreateManyPostulanteInput = {
   nombreArchivo?: string | null
   descripcion?: string | null
   fechaActualizacion?: Date | string
+  tipo?: $Enums.TipoArchivoCv
 }
 
 export type CvUpdateWithoutPostulanteInput = {
@@ -574,6 +608,7 @@ export type CvUpdateWithoutPostulanteInput = {
   nombreArchivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fechaActualizacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tipo?: Prisma.EnumTipoArchivoCvFieldUpdateOperationsInput | $Enums.TipoArchivoCv
   postulaciones?: Prisma.PostulacionUpdateManyWithoutCvNestedInput
 }
 
@@ -583,6 +618,7 @@ export type CvUncheckedUpdateWithoutPostulanteInput = {
   nombreArchivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fechaActualizacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tipo?: Prisma.EnumTipoArchivoCvFieldUpdateOperationsInput | $Enums.TipoArchivoCv
   postulaciones?: Prisma.PostulacionUncheckedUpdateManyWithoutCvNestedInput
 }
 
@@ -592,6 +628,7 @@ export type CvUncheckedUpdateManyWithoutPostulanteInput = {
   nombreArchivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   descripcion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fechaActualizacion?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tipo?: Prisma.EnumTipoArchivoCvFieldUpdateOperationsInput | $Enums.TipoArchivoCv
 }
 
 
@@ -632,6 +669,7 @@ export type CvSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = run
   nombreArchivo?: boolean
   descripcion?: boolean
   fechaActualizacion?: boolean
+  tipo?: boolean
   postulante?: boolean | Prisma.PostulanteDefaultArgs<ExtArgs>
   postulaciones?: boolean | Prisma.Cv$postulacionesArgs<ExtArgs>
   _count?: boolean | Prisma.CvCountOutputTypeDefaultArgs<ExtArgs>
@@ -644,6 +682,7 @@ export type CvSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions
   nombreArchivo?: boolean
   descripcion?: boolean
   fechaActualizacion?: boolean
+  tipo?: boolean
   postulante?: boolean | Prisma.PostulanteDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["cv"]>
 
@@ -654,6 +693,7 @@ export type CvSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions
   nombreArchivo?: boolean
   descripcion?: boolean
   fechaActualizacion?: boolean
+  tipo?: boolean
   postulante?: boolean | Prisma.PostulanteDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["cv"]>
 
@@ -664,9 +704,10 @@ export type CvSelectScalar = {
   nombreArchivo?: boolean
   descripcion?: boolean
   fechaActualizacion?: boolean
+  tipo?: boolean
 }
 
-export type CvOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "postulanteId" | "archivoUrl" | "nombreArchivo" | "descripcion" | "fechaActualizacion", ExtArgs["result"]["cv"]>
+export type CvOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "postulanteId" | "archivoUrl" | "nombreArchivo" | "descripcion" | "fechaActualizacion" | "tipo", ExtArgs["result"]["cv"]>
 export type CvInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   postulante?: boolean | Prisma.PostulanteDefaultArgs<ExtArgs>
   postulaciones?: boolean | Prisma.Cv$postulacionesArgs<ExtArgs>
@@ -692,6 +733,7 @@ export type $CvPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
     nombreArchivo: string | null
     descripcion: string | null
     fechaActualizacion: Date
+    tipo: $Enums.TipoArchivoCv
   }, ExtArgs["result"]["cv"]>
   composites: {}
 }
@@ -1123,6 +1165,7 @@ export interface CvFieldRefs {
   readonly nombreArchivo: Prisma.FieldRef<"Cv", 'String'>
   readonly descripcion: Prisma.FieldRef<"Cv", 'String'>
   readonly fechaActualizacion: Prisma.FieldRef<"Cv", 'DateTime'>
+  readonly tipo: Prisma.FieldRef<"Cv", 'TipoArchivoCv'>
 }
     
 

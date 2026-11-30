@@ -82,10 +82,12 @@ describe('Mi CV', () => {
     return created;
   }
 
-  function uploadFiles(cookie: string[], files: Buffer[]) {
+  function uploadFiles(cookie: string[], files: Buffer[], tipo?: string) {
     let req = request(app)
       .post('/postulantes/me/cv/archivos')
       .set('Cookie', cookie);
+
+    if (tipo !== undefined) req = req.field('tipo', tipo);
 
     files.forEach((file, index) => {
       req = req.attach('archivos', file, {
@@ -205,6 +207,41 @@ describe('Mi CV', () => {
     expect(cv.body.cvs).toHaveLength(3);
   });
 
+  it('sube certificados aparte del CV (RF-17); sin tipo, es un CV', async () => {
+    const { cookie } = await applicant();
+
+    const cvs = await uploadFiles(cookie, [PDF]);
+    const certificados = await uploadFiles(cookie, [PDF, PDF], 'CERTIFICADO');
+
+    expect(cvs.status).toBe(201);
+    expect(cvs.body[0].tipo).toBe('CV');
+    expect(certificados.status).toBe(201);
+    expect(certificados.body.map((f: { tipo: string }) => f.tipo)).toEqual([
+      'CERTIFICADO',
+      'CERTIFICADO',
+    ]);
+
+    const cv = await request(app)
+      .get('/postulantes/me/cv')
+      .set('Cookie', cookie);
+
+    expect(cv.body.cvs.map((f: { tipo: string }) => f.tipo).sort()).toEqual([
+      'CERTIFICADO',
+      'CERTIFICADO',
+      'CV',
+    ]);
+  });
+
+  it('rechaza un tipo de archivo que no existe, sin subir nada', async () => {
+    const { cookie } = await applicant();
+
+    const response = await uploadFiles(cookie, [PDF], 'FOTO');
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe('El tipo de archivo no es válido');
+    expect(storage.files.size).toBe(0);
+  });
+
   it('si un archivo no es PDF no sube ninguno', async () => {
     const { cookie } = await applicant();
 
@@ -274,7 +311,7 @@ describe('Mi CV', () => {
 
     expect(response.status).toBe(400);
     expect(response.body.message).toBe(
-      'Podés tener hasta 10 CV cargados (ya tenés 10)',
+      'Podés tener hasta 10 archivos entre CV y certificados (ya tenés 10)',
     );
     expect(storage.files.size).toBe(10);
   });
@@ -345,6 +382,36 @@ describe('Mi CV', () => {
       .send({ ofertaId: offer.id });
 
     expect(response.status).toBe(201);
+
+    await prisma.oferta.delete({ where: { id: offer.id } });
+  });
+
+  it('con solo un certificado todavía no se puede postular (RF-17)', async () => {
+    const { cookie } = await applicant();
+    const member = await createMember();
+    createdUserIds.push(member.userId);
+
+    const offer = await prisma.oferta.create({
+      data: {
+        socioId: member.socioId,
+        creadaPor: member.userId,
+        titulo: 'Oferta para el test de certificados',
+        descripcion: 'Descripción',
+        estado: 'ACTIVA',
+      },
+    });
+
+    await uploadFiles(cookie, [PDF], 'CERTIFICADO');
+
+    const response = await request(app)
+      .post('/postulaciones')
+      .set('Cookie', cookie)
+      .send({ ofertaId: offer.id });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe(
+      'Completá tu CV o subí uno en PDF antes de postularte',
+    );
 
     await prisma.oferta.delete({ where: { id: offer.id } });
   });
@@ -440,6 +507,9 @@ describe('Mi CV', () => {
     const [first, second] = (await uploadFiles(cookie, [PDF, PDF])).body;
     const [ajeno] = (await uploadFiles(other.cookie, [PDF])).body;
 
+    const [certificado] = (await uploadFiles(cookie, [PDF], 'CERTIFICADO'))
+      .body;
+
     // Un PDF de otro postulante no se puede mandar.
     const robado = await request(app)
       .post('/postulaciones')
@@ -447,6 +517,15 @@ describe('Mi CV', () => {
       .send({ ofertaId: offer.id, cvId: ajeno.id });
 
     expect(robado.status).toBe(400);
+
+    // Un certificado tampoco: a una oferta se manda un CV (RF-17).
+    const conCertificado = await request(app)
+      .post('/postulaciones')
+      .set('Cookie', cookie)
+      .send({ ofertaId: offer.id, cvId: certificado.id });
+
+    expect(conCertificado.status).toBe(400);
+    expect(conCertificado.body.message).toBe('El CV elegido no es válido');
 
     const applied = await request(app)
       .post('/postulaciones')

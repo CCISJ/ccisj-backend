@@ -336,9 +336,17 @@ function cleanFileName(name: string) {
 export async function uploadFiles(
   postulanteId: number,
   files: Express.Multer.File[],
+  tipoRaw: unknown = 'CV',
 ) {
   if (files.length === 0) {
     throw new HttpError(400, 'Elegí al menos un PDF');
+  }
+
+  // Si no dice nada, es un CV: es lo que mandaba el formulario hasta ahora.
+  const tipo = tipoRaw ?? 'CV';
+
+  if (tipo !== 'CV' && tipo !== 'CERTIFICADO') {
+    throw new HttpError(400, 'El tipo de archivo no es válido');
   }
 
   await findCvOrFail(postulanteId);
@@ -348,7 +356,7 @@ export async function uploadFiles(
   if (current + files.length > CV_MAX_FILES) {
     throw new HttpError(
       400,
-      `Podés tener hasta ${CV_MAX_FILES} CV cargados (ya tenés ${current})`,
+      `Podés tener hasta ${CV_MAX_FILES} archivos entre CV y certificados (ya tenés ${current})`,
     );
   }
 
@@ -373,6 +381,7 @@ export async function uploadFiles(
       files.map((file, index) => ({
         archivoUrl: uploaded[index],
         nombreArchivo: cleanFileName(file.originalname),
+        tipo,
       })),
     );
   } catch (error) {
