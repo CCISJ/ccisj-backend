@@ -198,12 +198,29 @@ export async function getMine(actor: SessionUser) {
 }
 
 /** Las postulaciones recibidas en las ofertas de la empresa del socio. */
+/**
+ * Pasa los certificados del postulante (que el repositorio trae en
+ * `postulante.cvs`) a `certificados`, al lado del CV elegido: así
+ * `postulante` sigue siendo solo el CV del formulario.
+ */
+function withCertificates<
+  T extends { postulante: { cvs: unknown[] } & Record<string, unknown> },
+>(application: T) {
+  const { cvs, ...postulante } = application.postulante;
+
+  return { ...application, postulante, certificados: cvs };
+}
+
 export async function getReceived(actor: SessionUser) {
   if (!actor.socioId) {
     throw new HttpError(404, 'Socio no encontrado');
   }
 
-  return applicationRepository.findReceivedBySocio(actor.socioId);
+  const applications = await applicationRepository.findReceivedBySocio(
+    actor.socioId,
+  );
+
+  return applications.map(withCertificates);
 }
 
 export async function getReceivedById(id: number, actor: SessionUser) {
@@ -215,13 +232,14 @@ export async function getReceivedById(id: number, actor: SessionUser) {
     throw new HttpError(404, 'Postulación no encontrada');
   }
 
-  return application;
+  return withCertificates(application);
 }
 
 /**
  * Enlace firmado y temporal a un PDF del postulante de una postulación
- * recibida. Si la postulación no es de una oferta del socio, o el PDF no es
- * de ese postulante, se responde como si no existiera.
+ * recibida: el CV que eligió para esa postulación o uno de sus certificados.
+ * Si la postulación no es de una oferta del socio, o el PDF no es uno de
+ * esos, se responde como si no existiera.
  */
 export async function getReceivedCvFileUrl(
   applicationId: number,

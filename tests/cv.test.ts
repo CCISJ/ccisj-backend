@@ -554,4 +554,76 @@ describe('Mi CV', () => {
 
     await prisma.oferta.delete({ where: { id: offer.id } });
   });
+
+  it('la empresa ve los certificados del postulante en cada postulación (RF-17)', async () => {
+    const { cookie } = await applicant();
+    const other = await applicant();
+    const member = await createMember();
+    createdUserIds.push(member.userId);
+
+    const offer = await prisma.oferta.create({
+      data: {
+        socioId: member.socioId,
+        creadaPor: member.userId,
+        titulo: 'Oferta para ver certificados',
+        descripcion: 'Descripción',
+        estado: 'ACTIVA',
+      },
+    });
+
+    const [cv, otroCv] = (await uploadFiles(cookie, [PDF, PDF])).body;
+    const [certificado] = (await uploadFiles(cookie, [PDF], 'CERTIFICADO'))
+      .body;
+    const [certificadoAjeno] = (
+      await uploadFiles(other.cookie, [PDF], 'CERTIFICADO')
+    ).body;
+
+    const applied = await request(app)
+      .post('/postulaciones')
+      .set('Cookie', cookie)
+      .send({ ofertaId: offer.id, cvId: cv.id });
+
+    expect(applied.status).toBe(201);
+
+    const [received, list] = await Promise.all([
+      request(app)
+        .get(`/postulaciones/recibidas/${applied.body.id}`)
+        .set('Cookie', member.cookie),
+      request(app).get('/postulaciones/recibidas').set('Cookie', member.cookie),
+    ]);
+
+    expect(received.body.cv).toMatchObject({ id: cv.id });
+    expect(received.body.certificados).toEqual([
+      expect.objectContaining({ id: certificado.id, tipo: 'CERTIFICADO' }),
+    ]);
+    expect(received.body.certificados[0]).not.toHaveProperty('archivoUrl');
+    expect(received.body.postulante).not.toHaveProperty('cvs');
+    expect(
+      list.body.find((item: { id: number }) => item.id === applied.body.id)
+        .certificados,
+    ).toHaveLength(1);
+
+    const file = (cvId: number) =>
+      request(app)
+        .get(`/postulaciones/recibidas/${applied.body.id}/cv/${cvId}`)
+        .set('Cookie', member.cookie);
+
+    // El certificado se abre; otro CV que no eligió y el certificado de
+    // otro postulante, no.
+    expect((await file(certificado.id)).status).toBe(200);
+    expect((await file(otroCv.id)).status).toBe(404);
+    expect((await file(certificadoAjeno.id)).status).toBe(404);
+
+    // Otra empresa no ve el certificado aunque sepa su número.
+    const otraEmpresa = await createMember();
+    createdUserIds.push(otraEmpresa.userId);
+
+    const ajena = await request(app)
+      .get(`/postulaciones/recibidas/${applied.body.id}/cv/${certificado.id}`)
+      .set('Cookie', otraEmpresa.cookie);
+
+    expect(ajena.status).toBe(404);
+
+    await prisma.oferta.delete({ where: { id: offer.id } });
+  });
 });
