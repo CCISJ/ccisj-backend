@@ -76,19 +76,18 @@ describe('Socios', () => {
   });
 
   it('GET /socios trae el estado de cuotas de cada socio, el mismo que su ficha', async () => {
-    const debtor = await createMember();
-    const upToDate = await createMember();
+    // Inactivos desde el alta, para que la generación masiva de otro archivo
+    // que corre a la vez no les agregue cuotas entre la lista y la ficha (en
+    // el CI pasó: la lista vio 3 vencidas y la ficha, un instante después, 4).
+    // Desactivarlos después de crearlos no alcanzaba: la generación masiva lee
+    // los socios activos una vez y recorre esa lista después, así que podía
+    // tenerlos de antes y generarles la cuota más tarde. Así, las únicas
+    // cuotas que tienen son las de este test. La lista de la administración
+    // incluye a los inactivos.
+    const debtor = await createMember('COMUN', { activo: false });
+    const upToDate = await createMember('COMUN', { activo: false });
 
     try {
-      // Inactivos, para que la generación masiva de otro archivo que corre a
-      // la vez no les agregue cuotas entre la lista y la ficha (en el CI pasó:
-      // la lista vio 3 vencidas y la ficha, un instante después, 4). La lista
-      // de la administración incluye a los inactivos.
-      await prisma.usuario.updateMany({
-        where: { id: { in: [debtor.userId, upToDate.userId] } },
-        data: { activo: false },
-      });
-
       // Enero a marzo de 2026 ya vencieron: tres cuotas vencidas es deudor.
       for (const month of [1, 2, 3]) {
         await generateMonthlyFee(debtor.socioId, 2026, month);
@@ -103,16 +102,12 @@ describe('Socios', () => {
       const byId = (id: number) =>
         response.body.find((item: { id: number }) => item.id === id);
 
-      // Se compara contra la ficha, que es la regla de siempre. Entre el
-      // alta y la baja pudo entrarle alguna cuota de otro archivo, así que
-      // no se fijan los importes.
+      // Se compara contra la ficha, que es la regla de siempre.
       expect(byId(debtor.socioId).estadoCuotas).toEqual(
         await getMemberFeeStatus(debtor.socioId),
       );
       expect(byId(debtor.socioId).estadoCuotas.estado).toBe('DEUDOR');
-      expect(
-        byId(debtor.socioId).estadoCuotas.cuotasVencidas,
-      ).toBeGreaterThanOrEqual(3);
+      expect(byId(debtor.socioId).estadoCuotas.cuotasVencidas).toBe(3);
 
       expect(byId(upToDate.socioId).estadoCuotas).toEqual(
         await getMemberFeeStatus(upToDate.socioId),

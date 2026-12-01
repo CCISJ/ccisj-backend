@@ -117,7 +117,18 @@ export async function createAdmin() {
   return createUser({ tipo: 'ADMIN' });
 }
 
-export async function createMember(tipo: MemberType = 'COMUN') {
+/**
+ * `activo: false` crea la cuenta ya inactiva, en el mismo `create`. Sirve para
+ * un socio al que ningún otro archivo le puede generar cuotas: la generación
+ * masiva (`generateMonthlyFees`) lee la lista de socios activos una vez y
+ * después recorre esa lista, así que un socio que estuvo activo aunque sea un
+ * instante puede recibir una cuota más tarde. Desactivarlo después de crearlo
+ * no alcanza.
+ */
+export async function createMember(
+  tipo: MemberType = 'COMUN',
+  { activo = true }: { activo?: boolean } = {},
+) {
   const suffix = uniqueSuffix();
   const email = `test-socio-${suffix}@ccisj.uy`;
 
@@ -126,6 +137,7 @@ export async function createMember(tipo: MemberType = 'COMUN') {
       email,
       password: UNUSABLE_PASSWORD,
       tipo: 'SOCIO',
+      activo,
     },
   });
 
