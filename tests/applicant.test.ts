@@ -6,6 +6,7 @@ import { prisma } from '../src/config/prisma';
 import {
   createAdmin,
   createApplicant,
+  createCategory,
   createMember,
   deleteUsers,
   uniqueSuffix,
@@ -555,6 +556,45 @@ describe('Applicants', () => {
       expect(response.status).toBe(200);
       expect(response.body.total).toBe(1);
       expect(response.body.items[0].id).toBe(candidato.postulanteId);
+    });
+
+    it('filtra por categoría: solo aparece quien eligió esa categoría', async () => {
+      // Dos categorías nuevas y un segundo candidato visible con la otra:
+      // así el filtro tiene a alguien que dejar afuera.
+      const [buscada, otra] = await Promise.all([
+        createCategory(),
+        createCategory(),
+      ]);
+      const segundo = await createApplicant();
+
+      try {
+        await prisma.postulante.update({
+          where: { id: segundo.postulanteId },
+          data: { visibleParaEmpresas: true },
+        });
+        await prisma.postulanteCategoria.createMany({
+          data: [
+            { postulanteId: candidato.postulanteId, categoriaId: buscada.id },
+            { postulanteId: segundo.postulanteId, categoriaId: otra.id },
+          ],
+        });
+
+        const porBuscada = await search(`categoriaId=${buscada.id}`);
+        const porOtra = await search(`categoriaId=${otra.id}`);
+
+        expect(porBuscada.status).toBe(200);
+        expect(porBuscada.body.items.map((c: { id: number }) => c.id)).toEqual([
+          candidato.postulanteId,
+        ]);
+        expect(porOtra.body.items.map((c: { id: number }) => c.id)).toEqual([
+          segundo.postulanteId,
+        ]);
+      } finally {
+        await deleteUsers([segundo.userId]);
+        await prisma.categoria.deleteMany({
+          where: { id: { in: [buscada.id, otra.id] } },
+        });
+      }
     });
 
     it('la ficha le muestra la cuenta a la administración, no a un directivo', async () => {

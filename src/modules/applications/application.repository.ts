@@ -205,9 +205,14 @@ export function findForWithdraw(id: number) {
 }
 
 // Lo que ve la empresa de cada postulación a sus ofertas: datos de contacto,
-// el CV del formulario y SOLO el PDF que el postulante eligió para esa oferta
-// (no todos los que tiene). Va sin su ruta interna: se abre con un enlace
+// el CV del formulario, SOLO el PDF de CV que el postulante eligió para esa
+// oferta (no todos los que tiene) y sus certificados (RF-17), que acompañan a
+// cualquier postulación. Van sin su ruta interna: se abren con un enlace
 // firmado (`GET /postulaciones/recibidas/:id/cv/:cvId`).
+//
+// Los certificados viajan dentro de `postulante.cvs` solo porque Prisma no
+// deja elegir otro nombre: el service los saca de ahí y los pone en
+// `certificados` (ver `withCertificates`).
 const receivedApplicationSelect = {
   historial: historySelect,
   id: true,
@@ -225,7 +230,14 @@ const receivedApplicationSelect = {
     select: fileSelect,
   },
   postulante: {
-    select: cvDataSelect,
+    select: {
+      ...cvDataSelect,
+      cvs: {
+        where: { tipo: 'CERTIFICADO' },
+        select: fileSelect,
+        orderBy: { fechaActualizacion: 'desc' },
+      },
+    },
   },
 } as const;
 
@@ -279,20 +291,27 @@ const ownApplicationSelect = {
 } as const;
 
 /**
- * El PDF de una postulación a una oferta del socio, solo si es el que el
- * postulante eligió mandar a esa postulación.
+ * Un PDF de una postulación a una oferta del socio: el CV que el postulante
+ * eligió mandar a esa postulación, o uno de sus certificados. Los otros CV
+ * que tenga cargados no.
  */
 export function findReceivedCvFile(
   applicationId: number,
   socioId: number,
   cvId: number,
 ) {
+  const application = { id: applicationId, oferta: { socioId } };
+
   return prisma.cv.findFirst({
     where: {
       id: cvId,
-      postulaciones: {
-        some: { id: applicationId, oferta: { socioId } },
-      },
+      OR: [
+        { postulaciones: { some: application } },
+        {
+          tipo: 'CERTIFICADO',
+          postulante: { postulaciones: { some: application } },
+        },
+      ],
     },
     select: { archivoUrl: true },
   });

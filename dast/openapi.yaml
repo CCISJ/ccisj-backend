@@ -835,7 +835,7 @@ paths:
       - $ref: '#/components/parameters/PostulacionId'
     get:
       tags: [Postulaciones]
-      summary: Una postulación a una oferta del socio de la sesión.
+      summary: Una postulación a una oferta del socio de la sesión, con el CV elegido y los certificados del postulante.
       responses:
         '200': { description: La postulación. }
         '404': { $ref: '#/components/responses/NoEncontrado' }
@@ -846,7 +846,7 @@ paths:
       - $ref: '#/components/parameters/CvId'
     get:
       tags: [Postulaciones]
-      summary: Enlace firmado y temporal a un PDF del postulante de una postulación recibida.
+      summary: Enlace firmado y temporal al CV elegido o a un certificado del postulante de una postulación recibida.
       responses:
         '200': { description: El enlace. }
         '404': { $ref: '#/components/responses/NoEncontrado' }
