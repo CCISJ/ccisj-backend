@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 
 import type { AuthRequest } from '@/middlewares/auth.middleware';
-import { parseId } from '@/utils/params';
+import { parseId, wantsDownload } from '@/utils/params';
 import { sendError } from '@/utils/send-error';
 
 import * as applicationService from './application.service';
@@ -75,7 +75,12 @@ export async function getReceivedCvFile(req: AuthRequest, res: Response) {
     if (!id || !cvId) return invalidId(res);
 
     res.json(
-      await applicationService.getReceivedCvFileUrl(id, cvId, req.user!),
+      await applicationService.getReceivedCvFileUrl(
+        id,
+        cvId,
+        req.user!,
+        wantsDownload(req),
+      ),
     );
   } catch (error) {
     sendError(res, error, {

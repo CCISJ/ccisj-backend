@@ -9,7 +9,7 @@ import { assertPasswordPolicy } from '@/utils/password';
 
 import * as applicantRepository from './applicant.repository';
 import { parseCategoryPreferences } from './category-preferences';
-import { getCvSignedUrl } from './cv-storage.service';
+import { cvDownloadName, getCvSignedUrl } from './cv-storage.service';
 
 // Los mismos largos que la base (`VarChar(100)` y `VarChar(50)`): pasarse
 // terminaba en un error de Prisma en vez de un mensaje claro.
@@ -286,6 +286,7 @@ export async function getCandidateCvFileUrl(
   candidateId: number,
   cvId: number,
   viewer: CandidateViewer,
+  descargar = false,
 ) {
   const file = await applicantRepository.findCandidateCvFile(
     candidateId,
@@ -298,6 +299,9 @@ export async function getCandidateCvFileUrl(
   }
 
   return {
-    url: await getCvSignedUrl(file.archivoUrl),
+    url: await getCvSignedUrl(
+      file.archivoUrl,
+      descargar ? cvDownloadName(file) : undefined,
+    ),
   };
 }

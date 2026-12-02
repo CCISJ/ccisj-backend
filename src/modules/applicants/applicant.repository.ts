@@ -317,6 +317,8 @@ export function findCandidateCvFile(
     },
     select: {
       archivoUrl: true,
+      nombreArchivo: true,
+      tipo: true,
     },
   });
 }

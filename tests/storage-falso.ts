@@ -51,9 +51,22 @@ const bucket = {
     return Promise.resolve({ error: null });
   },
 
-  createSignedUrl(path: string, expiresIn: number) {
+  // Con `download`, Supabase agrega `&download=<nombre>` al enlace y el
+  // archivo se baja con ese nombre en vez de abrirse.
+  createSignedUrl(
+    path: string,
+    expiresIn: number,
+    options?: { download?: string | boolean },
+  ) {
+    const download =
+      typeof options?.download === 'string'
+        ? `&download=${encodeURIComponent(options.download)}`
+        : '';
+
     return Promise.resolve({
-      data: { signedUrl: `https://storage.test/${path}?expira=${expiresIn}` },
+      data: {
+        signedUrl: `https://storage.test/${path}?expira=${expiresIn}${download}`,
+      },
       error: null,
     });
   },

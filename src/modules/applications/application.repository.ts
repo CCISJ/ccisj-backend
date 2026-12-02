@@ -313,7 +313,7 @@ export function findReceivedCvFile(
         },
       ],
     },
-    select: { archivoUrl: true },
+    select: { archivoUrl: true, nombreArchivo: true, tipo: true },
   });
 }
 

@@ -241,7 +241,13 @@ export function createFiles(
 export function findFile(id: number) {
   return prisma.cv.findUnique({
     where: { id },
-    select: { id: true, postulanteId: true, archivoUrl: true },
+    select: {
+      id: true,
+      postulanteId: true,
+      archivoUrl: true,
+      nombreArchivo: true,
+      tipo: true,
+    },
   });
 }
 
