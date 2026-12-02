@@ -1,4 +1,5 @@
 import type { PrismaClient } from '../../src/generated/prisma/client';
+import { uruguayToday } from '../../src/utils/date';
 
 export async function seedFeeConfiguration(prisma: PrismaClient) {
   const importeBase = 760;
@@ -20,7 +21,9 @@ export async function seedFeeConfiguration(prisma: PrismaClient) {
     select: { id: true },
   });
 
-  const ahora = new Date();
+  // El mes de Uruguay: con el UTC, el último día del mes de 21 a 24 ya
+  // generaba las cuotas del mes siguiente.
+  const ahora = uruguayToday();
   const anio = ahora.getUTCFullYear();
   const mes = ahora.getUTCMonth();
 
