@@ -3,6 +3,7 @@ import { HttpError } from '@/utils/http-error';
 
 import { parseCategoryPreferences } from './category-preferences';
 import {
+  cvDownloadName,
   deleteCvsFromStorage,
   getCvSignedUrl,
   isPdf,
@@ -419,13 +420,25 @@ export async function deleteFile(postulanteId: number, cvId: number) {
   }
 }
 
-/** Enlace firmado y temporal para ver un CV de un postulante. */
-export async function getFileUrl(postulanteId: number, cvId: number) {
+/**
+ * Enlace firmado y temporal para ver un CV de un postulante. Con `descargar`,
+ * el enlace lo baja con el nombre con que se subió (ver `getCvSignedUrl`).
+ */
+export async function getFileUrl(
+  postulanteId: number,
+  cvId: number,
+  descargar = false,
+) {
   const file = await findOwnFile(postulanteId, cvId);
 
   if (!file.archivoUrl) {
     throw new HttpError(404, 'El CV no tiene archivo');
   }
 
-  return { url: await getCvSignedUrl(file.archivoUrl) };
+  return {
+    url: await getCvSignedUrl(
+      file.archivoUrl,
+      descargar ? cvDownloadName(file) : undefined,
+    ),
+  };
 }

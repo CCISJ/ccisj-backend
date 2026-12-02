@@ -2,7 +2,7 @@ import type { Response } from 'express';
 
 import type { AuthRequest } from '@/middlewares/auth.middleware';
 import { HttpError } from '@/utils/http-error';
-import { parseId } from '@/utils/params';
+import { parseId, wantsDownload } from '@/utils/params';
 import { sendError } from '@/utils/send-error';
 
 import * as cvService from './cv.service';
@@ -80,7 +80,13 @@ export async function uploadMyCvFiles(req: AuthRequest, res: Response) {
 
 export async function getMyCvFileUrl(req: AuthRequest, res: Response) {
   try {
-    res.json(await cvService.getFileUrl(ownApplicantId(req), cvIdParam(req)));
+    res.json(
+      await cvService.getFileUrl(
+        ownApplicantId(req),
+        cvIdParam(req),
+        wantsDownload(req),
+      ),
+    );
   } catch (error) {
     sendError(res, error, { status: 400, message: 'Error al obtener el CV' });
   }

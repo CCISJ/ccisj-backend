@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 
 import type { AuthRequest } from '@/middlewares/auth.middleware';
-import { parseId } from '@/utils/params';
+import { parseId, wantsDownload } from '@/utils/params';
 import { logSecurityEvent } from '@/utils/security-log';
 import { sendError } from '@/utils/send-error';
 
@@ -155,6 +155,7 @@ export async function getCandidateCvFileUrl(req: AuthRequest, res: Response) {
       candidateId,
       cvId,
       { admin: req.user?.tipo === 'ADMIN' },
+      wantsDownload(req),
     );
 
     res.json(result);

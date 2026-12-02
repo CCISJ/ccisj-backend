@@ -38,3 +38,12 @@ export function parseId(value: unknown) {
 
   return Number.isInteger(id) && id > 0 && id <= MAX_ID ? id : null;
 }
+
+/**
+ * `?descargar=1` en el enlace a un PDF del postulante: lo pide el celular que
+ * no sabe mostrar un PDF, para bajarlo con su nombre (ver `getCvSignedUrl`).
+ * Sin el parámetro, o con otro valor, el enlace es para verlo, como siempre.
+ */
+export function wantsDownload(req: { query: Record<string, unknown> }) {
+  return req.query.descargar === '1';
+}

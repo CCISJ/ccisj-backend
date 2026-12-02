@@ -453,6 +453,7 @@ paths:
     parameters:
       - $ref: '#/components/parameters/PostulanteId'
       - $ref: '#/components/parameters/CvId'
+      - $ref: '#/components/parameters/DescargarPdf'
     get:
       tags: [Postulantes]
       summary: Obtiene un enlace temporal al PDF de un candidato.
@@ -579,6 +580,8 @@ paths:
     get:
       tags: [Postulantes]
       summary: Enlace firmado y temporal a un PDF propio.
+      parameters:
+        - $ref: '#/components/parameters/DescargarPdf'
       responses:
         '200': { description: El enlace. }
         '404': { $ref: '#/components/responses/NoEncontrado' }
@@ -844,6 +847,7 @@ paths:
     parameters:
       - $ref: '#/components/parameters/PostulacionId'
       - $ref: '#/components/parameters/CvId'
+      - $ref: '#/components/parameters/DescargarPdf'
     get:
       tags: [Postulaciones]
       summary: Enlace firmado y temporal al CV elegido o a un certificado del postulante de una postulación recibida.
@@ -1548,6 +1552,12 @@ components:
       in: path
       required: true
       schema: { type: integer, example: 1 }
+    DescargarPdf:
+      name: descargar
+      in: query
+      required: false
+      description: Con 1, el enlace baja el PDF con su nombre original en vez de abrirlo (celulares que no muestran PDF).
+      schema: { type: string, enum: ['1'], example: '1' }
 
   schemas:
     GestionNueva:

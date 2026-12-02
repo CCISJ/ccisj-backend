@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import app from '../src/app';
 import { prisma } from '../src/config/prisma';
+import { cvDownloadName } from '../src/modules/applicants/cv-storage.service';
 import { createApplicant, createMember, deleteUsers } from './session';
 import { storageFalso } from './storage-falso';
 
@@ -330,6 +331,13 @@ describe('Mi CV', () => {
     // El enlace vence al minuto: si se filtra, deja de servir enseguida.
     expect(link.body.url).toMatch(/\?expira=60$/);
 
+    // El celular que no muestra PDF lo pide para bajar, con su nombre.
+    const download = await request(app)
+      .get(`/postulantes/me/cv/archivos/${file.id}?descargar=1`)
+      .set('Cookie', cookie);
+
+    expect(download.body.url).toMatch(/\?expira=60&download=cv-1\.pdf$/);
+
     const deleted = await request(app)
       .delete(`/postulantes/me/cv/archivos/${file.id}`)
       .set('Cookie', cookie);
@@ -612,6 +620,15 @@ describe('Mi CV', () => {
     // otro postulante, no.
     expect((await file(certificado.id)).status).toBe(200);
     expect((await file(otroCv.id)).status).toBe(404);
+
+    // Desde un celular que no muestra PDF, se baja con el nombre que tenía.
+    const bajado = await request(app)
+      .get(
+        `/postulaciones/recibidas/${applied.body.id}/cv/${certificado.id}?descargar=1`,
+      )
+      .set('Cookie', member.cookie);
+
+    expect(bajado.body.url).toMatch(/&download=cv-1\.pdf$/);
     expect((await file(certificadoAjeno.id)).status).toBe(404);
 
     // Otra empresa no ve el certificado aunque sepa su número.
@@ -625,5 +642,19 @@ describe('Mi CV', () => {
     expect(ajena.status).toBe(404);
 
     await prisma.oferta.delete({ where: { id: offer.id } });
+  });
+});
+
+describe('nombre con que se baja un PDF del postulante', () => {
+  it.each([
+    [
+      { nombreArchivo: 'Título UTU.pdf', tipo: 'CERTIFICADO' },
+      'Título UTU.pdf',
+    ],
+    [{ nombreArchivo: 'mi cv', tipo: 'CV' }, 'mi cv.pdf'],
+    [{ nombreArchivo: null, tipo: 'CV' }, 'cv.pdf'],
+    [{ nombreArchivo: '  ', tipo: 'CERTIFICADO' }, 'certificado.pdf'],
+  ])('%o → %s', (file, nombre) => {
+    expect(cvDownloadName(file)).toBe(nombre);
   });
 });

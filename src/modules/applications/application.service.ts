@@ -2,7 +2,10 @@ import { avisarNotificacionNueva } from '@/config/socket';
 import { Prisma } from '@/generated/prisma/client';
 import type { SessionUser } from '@/middlewares/auth.middleware';
 import * as applicantRepository from '@/modules/applicants/applicant.repository';
-import { getCvSignedUrl } from '@/modules/applicants/cv-storage.service';
+import {
+  cvDownloadName,
+  getCvSignedUrl,
+} from '@/modules/applicants/cv-storage.service';
 import * as offerRepository from '@/modules/offers/offer.repository';
 import {
   ApplicationStatus,
@@ -245,6 +248,7 @@ export async function getReceivedCvFileUrl(
   applicationId: number,
   cvId: number,
   actor: SessionUser,
+  descargar = false,
 ) {
   const file = actor.socioId
     ? await applicationRepository.findReceivedCvFile(
@@ -258,7 +262,12 @@ export async function getReceivedCvFileUrl(
     throw new HttpError(404, 'CV no encontrado');
   }
 
-  return { url: await getCvSignedUrl(file.archivoUrl) };
+  return {
+    url: await getCvSignedUrl(
+      file.archivoUrl,
+      descargar ? cvDownloadName(file) : undefined,
+    ),
+  };
 }
 
 const STATUS_LABELS: Record<MemberApplicationStatus, string> = {

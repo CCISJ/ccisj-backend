@@ -44,10 +44,35 @@ export async function deleteCvsFromStorage(paths: string[]) {
   }
 }
 
-export async function getCvSignedUrl(path: string) {
+/**
+ * Con qué nombre se descarga un PDF del postulante: el que tenía al subirlo
+ * (en Storage se guarda con un UUID). Los más viejos pueden no tenerlo.
+ */
+export function cvDownloadName(file: {
+  nombreArchivo: string | null;
+  tipo: string;
+}) {
+  const nombre =
+    file.nombreArchivo?.trim() ||
+    (file.tipo === 'CERTIFICADO' ? 'certificado' : 'cv');
+
+  return /\.pdf$/i.test(nombre) ? nombre : `${nombre}.pdf`;
+}
+
+/**
+ * Enlace firmado y de corta duración a un PDF del postulante. Por defecto el
+ * navegador lo abre; con `descargarComo`, lo descarga con ese nombre. Lo pide
+ * el celular que no sabe mostrar un PDF (Chrome en Android): si no, lo baja
+ * igual, pero con el UUID de nombre y dejando una pestaña en blanco.
+ */
+export async function getCvSignedUrl(path: string, descargarComo?: string) {
   const { data, error } = await getSupabase()
     .storage.from(BUCKET)
-    .createSignedUrl(path, SIGNED_URL_SECONDS);
+    .createSignedUrl(
+      path,
+      SIGNED_URL_SECONDS,
+      descargarComo ? { download: descargarComo } : undefined,
+    );
 
   if (error || !data) {
     throw new StorageError(`No se pudo obtener el CV: ${error?.message}`);

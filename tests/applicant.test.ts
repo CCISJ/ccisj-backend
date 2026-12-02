@@ -662,6 +662,15 @@ describe('Applicants', () => {
 
       expect(response.status).toBe(200);
       expect(response.body.url).toMatch(/\?expira=60$/);
+
+      // Para bajarlo: este CV no guardó el nombre original, va uno genérico.
+      const bajado = await request(app)
+        .get(
+          `/postulantes/candidatos/${candidato.postulanteId}/cvs/${cvPropio}/archivo?descargar=1`,
+        )
+        .set('Cookie', directivo.cookie);
+
+      expect(bajado.body.url).toMatch(/&download=cv\.pdf$/);
     });
 
     it('no entrega el PDF de otro postulante cambiando el id del CV', async () => {
