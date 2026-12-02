@@ -1,4 +1,5 @@
 import type { PrismaClient } from '../../src/generated/prisma/client';
+import { uruguayToday } from '../../src/utils/date';
 
 const MARCA_SEED = '[SEED-CCISJ-PAGOS-2026]';
 const TAMANIO_LOTE = 100;
@@ -143,7 +144,9 @@ export async function seedPayments(prisma: PrismaClient) {
       pagadoAnterior,
       marca,
       // El 10 de cada mes, salvo en el mes en curso antes del 10: ahí, hoy.
-      // Si no, la demo mostraba pagos con fecha futura.
+      // Si no, la demo mostraba pagos con fecha futura. "Hoy" es el día de
+      // Uruguay: con el instante UTC, un seed corrido de 21 a 24 fechaba los
+      // pagos (y sus movimientos de caja, columna DATE) mañana.
       fechaPago: new Date(
         Math.min(
           Date.UTC(
@@ -152,7 +155,7 @@ export async function seedPayments(prisma: PrismaClient) {
             10,
             12,
           ),
-          Date.now(),
+          uruguayToday().getTime() + 12 * 60 * 60 * 1000,
         ),
       ),
     });
