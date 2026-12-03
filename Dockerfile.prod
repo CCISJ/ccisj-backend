@@ -53,14 +53,18 @@ FROM base AS dependencias
 # `--ignore-scripts`: el `prepare` (husky) es de desarrollo y acá no existe.
 # Argon2 no necesita compilarse: trae el binario para Alpine (musl) y lo
 # carga al arrancar.
-RUN pnpm install --frozen-lockfile --prod --ignore-scripts
+RUN pnpm install --frozen-lockfile --prod --no-optional --ignore-scripts
 
 # --- La imagen final ---------------------------------------------------------
 FROM node:24-alpine
 
 # tini como PID 1: le pasa a Node el SIGTERM de `docker stop`. Sin él, Node
 # siendo el PID 1 lo ignora y el contenedor tarda 10 s en morir a la fuerza.
-RUN apk add --no-cache tini
+RUN apk upgrade --no-cache \
+  && apk add --no-cache tini \
+  && rm -rf /usr/local/lib/node_modules/npm \
+            /usr/local/bin/npm \
+            /usr/local/bin/npx
 
 ENV NODE_ENV=production
 WORKDIR /app
