@@ -133,3 +133,7 @@ export async function markPopupAsSeen(
     await notificationRepository.markPopupAsSeen(usuarioId, notificacionId),
   );
 }
+
+export async function markAllAsRead(usuarioId: number) {
+  return notificationRepository.markAllAsRead(usuarioId);
+}

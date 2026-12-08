@@ -7,6 +7,7 @@ import {
   getAll,
   getMine,
   getPendingPopups,
+  markAllAsRead,
   markAsRead,
   markPopupAsSeen,
 } from './notification.controller';
@@ -22,6 +23,8 @@ router.get('/recibidas', requireAuth, getMine);
 router.get('/emergentes', requireAuth, getPendingPopups);
 
 router.post('/', requireAuth, requireAdmin, create);
+
+router.patch('/leidas', requireAuth, markAllAsRead);
 
 router.patch('/:id/leida', requireAuth, markAsRead);
 

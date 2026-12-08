@@ -229,3 +229,16 @@ export function markPopupAsSeen(usuarioId: number, notificacionId: number) {
     fechaEmergenteVista: new Date(),
   });
 }
+
+export function markAllAsRead(usuarioId: number) {
+  return prisma.notificacionUsuario.updateMany({
+    where: {
+      usuarioId,
+      leida: false,
+    },
+    data: {
+      leida: true,
+      fechaLectura: new Date(),
+    },
+  });
+}

@@ -962,6 +962,13 @@ paths:
       responses:
         '200': { description: Lista de notificaciones. }
 
+  /notificaciones/leidas:
+    patch:
+      tags: [Notificaciones]
+      summary: Marca como leídas todas las notificaciones propias.
+      responses:
+        '200': { description: Notificaciones marcadas como leídas. }
+
   /notificaciones/{id}/leida:
     parameters:
       - $ref: '#/components/parameters/NotificacionId'

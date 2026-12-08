@@ -59,12 +59,26 @@ export async function findCashMovements(filters: CashMovementFilters = {}) {
       ...(filters.socioId !== undefined && {
         pagoCuota: { socioId: filters.socioId },
       }),
-      concepto: filters.buscar
-        ? {
-            contains: escapeLike(filters.buscar),
-            mode: 'insensitive',
-          }
-        : undefined,
+      ...(filters.buscar && {
+        OR: [
+          {
+            concepto: {
+              contains: escapeLike(filters.buscar),
+              mode: 'insensitive',
+            },
+          },
+          {
+            pagoCuota: {
+              socio: {
+                razonSocial: {
+                  contains: escapeLike(filters.buscar),
+                  mode: 'insensitive',
+                },
+              },
+            },
+          },
+        ],
+      }),
     },
     orderBy: [{ fecha: 'desc' }, { fechaCreacion: 'desc' }],
     include: {

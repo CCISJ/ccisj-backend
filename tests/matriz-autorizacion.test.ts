@@ -121,6 +121,7 @@ const ESPERADO: Record<string, Actor[]> = {
   'POST /notificaciones': SOLO_ADMIN,
   'GET /notificaciones/recibidas': AUTENTICADOS,
   'GET /notificaciones/emergentes': AUTENTICADOS,
+  'PATCH /notificaciones/leidas': AUTENTICADOS,
   'PATCH /notificaciones/:id/leida': AUTENTICADOS,
   'PATCH /notificaciones/:id/emergente-vista': AUTENTICADOS,
 
