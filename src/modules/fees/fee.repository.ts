@@ -317,12 +317,17 @@ export async function createFeePayment(data: CreateFeePaymentData) {
       });
     }
 
+    const socio = await tx.socio.findUniqueOrThrow({
+      where: { id: socioId },
+      select: { razonSocial: true },
+    });
+
     // Registramos el ingreso en caja.
     await tx.movimientoCaja.create({
       data: {
         tipo: 'INGRESO',
         categoriaId: cashCategory.id,
-        concepto: `Pago de cuotas - Socio #${socioId}`,
+        concepto: `Pago de cuotas - ${socio.razonSocial}`.slice(0, 255),
         importe,
         fecha: fechaPago,
         observaciones,

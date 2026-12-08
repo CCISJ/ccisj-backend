@@ -105,3 +105,16 @@ export async function markPopupAsSeen(req: AuthRequest, res: Response) {
     });
   }
 }
+
+export async function markAllAsRead(req: AuthRequest, res: Response) {
+  try {
+    const result = await notificationService.markAllAsRead(req.user!.id);
+
+    res.json(result);
+  } catch (error) {
+    sendError(res, error, {
+      status: 500,
+      message: 'Error al marcar todas las notificaciones como leídas',
+    });
+  }
+}
