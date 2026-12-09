@@ -3,17 +3,23 @@ import { uruguayToday } from '../../src/utils/date';
 
 export async function seedFeeConfiguration(prisma: PrismaClient) {
   const importeBase = 760;
+  const ahora = uruguayToday();
+
+  const anio = ahora.getUTCFullYear();
+  const mes = ahora.getUTCMonth();
+
+  const vigenciaDesde = new Date(Date.UTC(anio, mes - 11, 1));
 
   await prisma.configuracionCuota.upsert({
     where: {
-      vigenciaDesde: new Date('2026-01-01'),
+      vigenciaDesde,
     },
     update: {
       importeBase,
     },
     create: {
       importeBase,
-      vigenciaDesde: new Date('2026-01-01'),
+      vigenciaDesde,
     },
   });
 
@@ -21,14 +27,8 @@ export async function seedFeeConfiguration(prisma: PrismaClient) {
     select: { id: true },
   });
 
-  // El mes de Uruguay: con el UTC, el último día del mes de 21 a 24 ya
-  // generaba las cuotas del mes siguiente.
-  const ahora = uruguayToday();
-  const anio = ahora.getUTCFullYear();
-  const mes = ahora.getUTCMonth();
-
   const cuotas = socios.flatMap((socio) =>
-    Array.from({ length: 12 }, (_, indice) => {
+    Array.from({ length: 11 }, (_, indice) => {
       const desplazamiento = 11 - indice;
 
       const periodoDesde = new Date(Date.UTC(anio, mes - desplazamiento, 1));
@@ -37,7 +37,6 @@ export async function seedFeeConfiguration(prisma: PrismaClient) {
         Date.UTC(anio, mes - desplazamiento + 1, 0),
       );
 
-      // La misma regla que la generación: el último día del mes siguiente.
       const fechaVencimiento = new Date(
         Date.UTC(anio, mes - desplazamiento + 2, 0),
       );

@@ -16,6 +16,15 @@ export const SEARCH_MAX = 100;
 /** Cuántos archivos puede tener una gestión en total. */
 export const ARCHIVOS_MAX = 20;
 
+const CATEGORIAS_PREDETERMINADAS = [
+  'Trámites municipales',
+  'Reuniones',
+  'Actividades comerciales',
+  'Informes',
+  'Capacitaciones',
+  'Convenios',
+] as const;
+
 type GestionData = {
   titulo: string;
   descripcion: string;
@@ -61,7 +70,13 @@ async function normalizeCategory(value: unknown) {
     'Elegí o escribí una categoría',
   ).replace(/\s+/g, ' ');
 
-  return (await gestionRepository.findCategoryLike(categoria)) ?? categoria;
+  const existente = await gestionRepository.findCategoryLike(categoria);
+
+  const predeterminada = CATEGORIAS_PREDETERMINADAS.find(
+    (nombre) => nombre.toLowerCase() === categoria.toLowerCase(),
+  );
+
+  return existente ?? predeterminada ?? categoria;
 }
 
 async function parseData(body: unknown, partial: boolean) {
@@ -122,8 +137,31 @@ export async function getAll(query: Record<string, unknown>) {
   }));
 }
 
-export function getCategories() {
-  return gestionRepository.findCategories();
+export async function getCategories() {
+  const existentes = await gestionRepository.findCategories();
+
+  const categorias = new Map<string, { nombre: string; cantidad: number }>();
+
+  for (const nombre of CATEGORIAS_PREDETERMINADAS) {
+    categorias.set(nombre.toLowerCase(), {
+      nombre,
+      cantidad: 0,
+    });
+  }
+
+  for (const categoria of existentes) {
+    const clave = categoria.nombre.toLowerCase();
+    const anterior = categorias.get(clave);
+
+    categorias.set(clave, {
+      nombre: anterior?.nombre ?? categoria.nombre,
+      cantidad: (anterior?.cantidad ?? 0) + categoria.cantidad,
+    });
+  }
+
+  return [...categorias.values()].sort((a, b) =>
+    a.nombre.localeCompare(b.nombre, 'es'),
+  );
 }
 
 export async function getById(id: number) {

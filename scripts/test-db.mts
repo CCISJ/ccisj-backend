@@ -65,6 +65,9 @@ function correr(etiqueta: string, comando: string) {
       DB_URL: TEST_DB_URL,
       NODE_ENV: 'test',
       ALLOW_DEMO_SEED: 'true',
+      DEMO_PASSWORD: 'TestPassword123!',
+      DEMO_DIRECTIVO_EMAIL: 'directivo@demo.ccisj.test',
+      DEMO_SEED_STORAGE: 'false',
     },
     shell: true,
   });

@@ -1,6 +1,5 @@
 import type { PrismaClient } from '../../src/generated/prisma/client';
-
-const MARCA_SEED = '[SEED-CCISJ-CAJA-2026]';
+import { uruguayToday } from '../../src/utils/date';
 
 const conceptos = [
   {
@@ -88,11 +87,14 @@ export async function seedCashMovements(prisma: PrismaClient) {
 
     prisma.movimientoCaja.findMany({
       where: {
-        concepto: {
-          contains: MARCA_SEED,
-        },
+        pagoCuotaId: null,
       },
-      select: { concepto: true },
+      select: {
+        concepto: true,
+        fecha: true,
+        importe: true,
+        categoriaId: true,
+      },
     }),
   ]);
 
@@ -107,17 +109,6 @@ export async function seedCashMovements(prisma: PrismaClient) {
     ]),
   );
 
-  // Identificar movimientos ya creados en ejecuciones anteriores.
-  const marcasExistentes = new Set<string>();
-
-  for (const movimiento of existentes) {
-    const marca = movimiento.concepto.match(/\[SEED-CCISJ-CAJA-2026\]-\d{3}/);
-
-    if (marca) {
-      marcasExistentes.add(marca[0]);
-    }
-  }
-
   const movimientos: Array<{
     tipo: 'INGRESO' | 'EGRESO';
     categoriaId: number;
@@ -126,6 +117,15 @@ export async function seedCashMovements(prisma: PrismaClient) {
     fecha: Date;
     registradoPorId: number;
   }> = [];
+
+  const hoy = uruguayToday();
+
+  const clavesExistentes = new Set(
+    existentes.map(
+      (m) =>
+        `${m.categoriaId}|${m.concepto}|${m.fecha.toISOString().slice(0, 10)}|${Number(m.importe)}`,
+    ),
+  );
 
   for (let i = 0; i < 100; i++) {
     const plantilla = conceptos[i % conceptos.length];
@@ -140,25 +140,32 @@ export async function seedCashMovements(prisma: PrismaClient) {
       );
     }
 
-    const marca = `${MARCA_SEED}-${String(i + 1).padStart(3, '0')}`;
-
-    if (marcasExistentes.has(marca)) {
-      continue;
-    }
-
     const rango = plantilla.maximo - plantilla.minimo;
 
     const importe = plantilla.minimo + ((i * 137 + 89) % (rango + 1));
 
-    const mes = i % 10;
+    const mes = hoy.getUTCMonth() - Math.floor(i / 10);
+
     const dia = 1 + ((i * 7) % 28);
+
+    const fecha = new Date(
+      Math.min(Date.UTC(hoy.getUTCFullYear(), mes, dia), hoy.getTime()),
+    );
+
+    const concepto = plantilla.concepto;
+
+    const clave = `${categoriaId}|${concepto}|${fecha.toISOString().slice(0, 10)}|${importe}`;
+
+    if (clavesExistentes.has(clave)) continue;
+
+    clavesExistentes.add(clave);
 
     movimientos.push({
       tipo: plantilla.tipo,
       categoriaId,
-      concepto: `${plantilla.concepto} ${marca}`,
+      concepto,
       importe,
-      fecha: new Date(Date.UTC(2026, mes, dia, 12)),
+      fecha,
       registradoPorId: admin.id,
     });
   }
@@ -168,7 +175,6 @@ export async function seedCashMovements(prisma: PrismaClient) {
     return;
   }
 
-  // Inserción masiva: una consulta en lugar de una por movimiento.
   const resultado = await prisma.movimientoCaja.createMany({
     data: movimientos,
   });

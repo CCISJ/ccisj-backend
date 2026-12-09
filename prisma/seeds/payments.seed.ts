@@ -36,7 +36,7 @@ export async function seedPayments(prisma: PrismaClient) {
       }),
 
       prisma.socio.findMany({
-        select: { id: true },
+        select: { id: true, razonSocial: true },
         orderBy: { id: 'asc' },
       }),
 
@@ -102,6 +102,10 @@ export async function seedPayments(prisma: PrismaClient) {
     socios.map((socio, indice) => [socio.id, indice]),
   );
 
+  const nombrePorSocio = new Map(
+    socios.map((socio) => [socio.id, socio.razonSocial]),
+  );
+
   const contadorPorSocio = new Map<number, number>();
   const pendientes: PagoPendiente[] = [];
 
@@ -114,16 +118,27 @@ export async function seedPayments(prisma: PrismaClient) {
 
     contadorPorSocio.set(cuota.socioId, indiceCuota + 1);
 
-    const grupo = indiceSocio % 5;
-
-    if (grupo === 3 && indiceCuota % 3 === 0) continue;
-    if (grupo === 4 && indiceCuota % 2 === 0) continue;
+    const grupo =
+      nombrePorSocio.get(cuota.socioId) === 'Barraca San José'
+        ? 8
+        : indiceSocio % 10;
 
     const totalCuota = Number(cuota.importeTotal);
     const pagadoAnterior = pagadoPorCuota.get(cuota.id) ?? 0;
 
-    const objetivo =
-      grupo === 4 ? Math.round(totalCuota * 50) / 100 : totalCuota;
+    let objetivo = totalCuota;
+
+    if (grupo === 6 && indiceCuota >= 10) continue;
+    if (grupo === 7 && indiceCuota >= 9) continue;
+    if (grupo === 8 && indiceCuota >= 8) continue;
+
+    if (grupo === 9) {
+      if (indiceCuota > 8) continue;
+
+      if (indiceCuota === 8) {
+        objetivo = Math.round(totalCuota * 50) / 100;
+      }
+    }
 
     const importe = Math.round((objetivo - pagadoAnterior) * 100) / 100;
 
@@ -143,16 +158,12 @@ export async function seedPayments(prisma: PrismaClient) {
       totalCuota,
       pagadoAnterior,
       marca,
-      // El 10 de cada mes, salvo en el mes en curso antes del 10: ahí, hoy.
-      // Si no, la demo mostraba pagos con fecha futura. "Hoy" es el día de
-      // Uruguay: con el instante UTC, un seed corrido de 21 a 24 fechaba los
-      // pagos (y sus movimientos de caja, columna DATE) mañana.
       fechaPago: new Date(
         Math.min(
           Date.UTC(
             cuota.periodoDesde.getUTCFullYear(),
             cuota.periodoDesde.getUTCMonth(),
-            10,
+            1 + ((indiceSocio * 7 + indiceCuota * 3) % 28),
             12,
           ),
           uruguayToday().getTime() + 12 * 60 * 60 * 1000,
@@ -220,13 +231,14 @@ export async function seedPayments(prisma: PrismaClient) {
             return {
               tipo: 'INGRESO' as const,
               categoriaId: categoria.id,
-              concepto:
-                `Pago de cuota ${item.periodo} - ` + `Socio #${item.socioId}`,
+              concepto: (
+                `Pago de cuota ${item.periodo} - ` +
+                `${nombrePorSocio.get(item.socioId)}`
+              ).slice(0, 255),
               importe: item.importe,
               fecha: item.fechaPago,
               registradoPorId: admin.id,
               pagoCuotaId: pagoId,
-              observaciones: item.marca,
             };
           }),
         });

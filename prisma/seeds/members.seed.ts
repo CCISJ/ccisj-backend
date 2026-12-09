@@ -351,11 +351,21 @@ export async function seedMembers(
     }),
   ]);
 
-  const password = await argon2.hash('1234');
+  const demoPassword = process.env.DEMO_PASSWORD;
+  const demoEmail = process.env.DEMO_DIRECTIVO_EMAIL?.trim().toLowerCase();
+
+  if (!demoPassword || !demoEmail) {
+    throw new Error('Falta configurar DEMO_PASSWORD o DEMO_DIRECTIVO_EMAIL.');
+  }
+
+  const password = await argon2.hash(demoPassword);
 
   const datos = empresas.map((empresa, index) => {
     const numero = index + 1;
-    const email = `socio${String(numero).padStart(2, '0')}@demo.ccisj.test`;
+    const email =
+      empresa.razonSocial === 'Barraca San José'
+        ? demoEmail
+        : `socio${String(numero).padStart(2, '0')}@demo.ccisj.test`;
     const rut = `21990000${String(numero).padStart(4, '0')}`;
 
     return { ...empresa, numero, email, rut, index };
@@ -432,7 +442,7 @@ export async function seedMembers(
       celular: `09${String(1000000 + empresa.numero).padStart(7, '0')}`,
       telefono: `4342${String(1000 + empresa.numero)}`,
       email: empresa.email,
-      observaciones: 'Empresa ficticia generada para pruebas de desarrollo.',
+      observaciones: null,
     };
   });
 

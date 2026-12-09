@@ -32,7 +32,8 @@
     "test:db:prepare": "tsx scripts/test-db.mts",
     "test:db:down": "docker compose -f docker-compose.test.yml down",
     "worker:email": "tsx src/workers/email.worker.ts",
-    "prepare": "husky"
+    "prepare": "husky",
+    "seed:reset": "tsx prisma/reset.ts"
   },
   "keywords": [],
   "author": "",
