@@ -1,108 +1,294 @@
+import argon2 from 'argon2';
+
 import type { PrismaClient } from '../../src/generated/prisma/client';
+
+const perfiles = [
+  {
+    nombre: 'Juan',
+    apellido: 'Pérez',
+    nacimiento: '1998-04-12',
+    ciudad: 'San José de Mayo',
+    institucion: 'INEFOP',
+    curso: 'Logística y atención al cliente',
+    empresa: 'Supermercado El Centro',
+    cargo: 'Auxiliar de depósito',
+    tareas: 'Recepción de mercadería, reposición y control de stock.',
+    otros: 'Libreta de conducir categoría A. Disponibilidad horaria completa.',
+    referencia: 'Laura Martínez',
+    visible: true,
+  },
+  {
+    nombre: 'Lucía',
+    apellido: 'Fernández',
+    nacimiento: '2000-08-15',
+    ciudad: 'San José de Mayo',
+    institucion: 'UTU',
+    curso: 'Administración de empresas',
+    empresa: 'Estudio Administrativo Central',
+    cargo: 'Auxiliar administrativa',
+    tareas: 'Gestión documental, atención telefónica y manejo de planillas.',
+    otros: 'Buen manejo de Excel y herramientas de oficina.',
+    referencia: 'Gabriela Suárez',
+    visible: true,
+  },
+  {
+    nombre: 'Martín',
+    apellido: 'Rodríguez',
+    nacimiento: '2002-03-20',
+    ciudad: 'Libertad',
+    institucion: 'UTEC',
+    curso: 'Tecnólogo en Informática',
+    empresa: 'Soluciones Digitales',
+    cargo: 'Desarrollador junior',
+    tareas: 'Desarrollo web, mantenimiento de aplicaciones y bases de datos.',
+    otros: 'Conocimientos de JavaScript, SQL, Git y desarrollo web.',
+    referencia: 'Andrés Morales',
+    visible: true,
+  },
+  {
+    nombre: 'Sofía',
+    apellido: 'Martínez',
+    nacimiento: '1999-11-08',
+    ciudad: 'Ciudad del Plata',
+    institucion: 'INEFOP',
+    curso: 'Ventas y atención comercial',
+    empresa: 'Tienda Comercial del Sur',
+    cargo: 'Vendedora',
+    tareas: 'Atención al público, asesoramiento y gestión de caja.',
+    otros: 'Disponibilidad para trabajar fines de semana.',
+    referencia: 'Natalia Romero',
+    visible: true,
+  },
+  {
+    nombre: 'Diego',
+    apellido: 'Silva',
+    nacimiento: '1995-06-22',
+    ciudad: 'Rodríguez',
+    institucion: 'INEFOP',
+    curso: 'Gestión de depósitos y logística',
+    empresa: 'Distribuidora Regional',
+    cargo: 'Operario de depósito',
+    tareas: 'Preparación de pedidos, inventarios y carga de mercadería.',
+    otros: 'Experiencia en depósitos y manejo de autoelevadores.',
+    referencia: 'Mauricio López',
+    visible: true,
+  },
+  {
+    nombre: 'Valentina',
+    apellido: 'López',
+    nacimiento: '2001-09-10',
+    ciudad: 'San José de Mayo',
+    institucion: 'UTU',
+    curso: 'Administración y contabilidad',
+    empresa: 'Servicios Contables del Oeste',
+    cargo: 'Auxiliar contable',
+    tareas: 'Registro de comprobantes, conciliaciones y control de gastos.',
+    otros: 'Conocimientos de Excel y sistemas contables.',
+    referencia: 'Carolina Viera',
+    visible: true,
+  },
+  {
+    nombre: 'Nicolás',
+    apellido: 'Pereira',
+    nacimiento: '2000-02-18',
+    ciudad: 'Libertad',
+    institucion: 'UTU',
+    curso: 'Informática y soporte técnico',
+    empresa: 'Servicio Técnico Regional',
+    cargo: 'Técnico informático',
+    tareas: 'Reparación de equipos, instalación de software y soporte.',
+    otros: 'Conocimientos de redes, Windows y mantenimiento de PC.',
+    referencia: 'Facundo Rodríguez',
+    visible: true,
+  },
+  {
+    nombre: 'Camila',
+    apellido: 'Torres',
+    nacimiento: '2003-07-25',
+    ciudad: 'Ecilda Paullier',
+    institucion: 'INEFOP',
+    curso: 'Atención al cliente',
+    empresa: 'Comercio Avenida',
+    cargo: 'Asistente comercial',
+    tareas: 'Atención presencial, consultas y organización de productos.',
+    otros: 'Buena comunicación y disponibilidad inmediata.',
+    referencia: 'Mariana Díaz',
+    visible: true,
+  },
+  {
+    nombre: 'Federico',
+    apellido: 'García',
+    nacimiento: '1997-01-14',
+    ciudad: 'San José de Mayo',
+    institucion: 'UTU',
+    curso: 'Gestión administrativa',
+    empresa: 'Servicios Empresariales',
+    cargo: 'Administrativo',
+    tareas: 'Archivo de documentos, facturación y coordinación de tareas.',
+    otros: 'Experiencia en gestión de documentación comercial.',
+    referencia: 'Roberto Fernández',
+    visible: false,
+  },
+  {
+    nombre: 'Agustina',
+    apellido: 'Castro',
+    nacimiento: '2002-12-05',
+    ciudad: 'Ciudad del Plata',
+    institucion: 'INEFOP',
+    curso: 'Marketing y ventas',
+    empresa: 'Comercio Horizonte',
+    cargo: 'Asistente de ventas',
+    tareas: 'Atención comercial, gestión de consultas y promoción.',
+    otros: 'Conocimientos de redes sociales y comercio electrónico.',
+    referencia: 'Daniela Gómez',
+    visible: false,
+  },
+];
 
 export async function seedApplicants(
   prisma: PrismaClient,
   usuarioPostulanteId: number,
 ) {
-  const postulante = await prisma.postulante.upsert({
-    where: {
-      usuarioId: usuarioPostulanteId,
-    },
-    update: {
-      nombre: 'Juan',
-      apellido: 'Pérez',
-      telefono: '098123456',
-    },
-    create: {
-      usuarioId: usuarioPostulanteId,
-      nombre: 'Juan',
-      apellido: 'Pérez',
-      telefono: '098123456',
-    },
-  });
+  const demoPassword = process.env.DEMO_PASSWORD;
 
-  // =========================
-  // CV
-  // =========================
+  if (!demoPassword) {
+    throw new Error('Falta configurar DEMO_PASSWORD.');
+  }
 
-  // El CV del formulario ("Mi CV"). No se siembran PDF: viven en Supabase
-  // Storage y una ruta inventada daría un enlace roto. Las listas se
-  // reemplazan, así el seed se puede correr varias veces.
+  const password = await argon2.hash(demoPassword);
 
-  await prisma.postulante.update({
-    where: { id: postulante.id },
-    data: {
-      direccion: '18 de Julio 456, San José de Mayo',
-      fechaNacimiento: new Date('1998-04-12'),
-      otros:
-        'Libreta de conducir categoría A. Disponibilidad horaria completa.',
-      // El postulante de demo eligió aparecer en la bolsa de candidatos, para
-      // que las empresas del seed tengan a quién encontrar.
-      visibleParaEmpresas: true,
-    },
-  });
+  const postulantes = [];
 
-  await prisma.estudio.deleteMany({ where: { postulanteId: postulante.id } });
-  await prisma.experienciaLaboral.deleteMany({
-    where: { postulanteId: postulante.id },
-  });
-  await prisma.referencia.deleteMany({
-    where: { postulanteId: postulante.id },
-  });
+  for (const [index, perfil] of perfiles.entries()) {
+    let usuarioId = usuarioPostulanteId;
 
-  await prisma.estudio.createMany({
-    data: [
-      {
-        postulanteId: postulante.id,
-        tipo: 'CURRICULAR',
-        institucion: 'Liceo N°1 de San José',
-        titulo: 'Bachillerato completo',
-        fechaInicio: new Date('2011-03-01'),
-        fechaFin: new Date('2016-12-01'),
-        orden: 0,
-      },
-      {
-        postulanteId: postulante.id,
-        tipo: 'NO_CURRICULAR',
-        institucion: 'INEFOP',
-        titulo: 'Curso de atención al cliente',
-        fechaInicio: new Date('2019-05-01'),
-        fechaFin: new Date('2019-08-01'),
-        orden: 1,
-      },
-    ],
-  });
+    if (index !== 0) {
+      const email =
+        `postulante${String(index + 1).padStart(2, '0')}` + '@demo.ccisj.test';
 
-  await prisma.experienciaLaboral.create({
-    data: {
-      postulanteId: postulante.id,
-      empresa: 'Supermercado El Centro',
-      cargo: 'Cajero',
-      fechaInicio: new Date('2020-02-01'),
-      fechaFin: new Date('2023-06-01'),
-      tareas: 'Atención en caja, reposición y cierre de caja diario.',
-    },
-  });
+      const usuario = await prisma.usuario.upsert({
+        where: { email },
+        update: {
+          password,
+          tipo: 'POSTULANTE',
+          activo: true,
+        },
+        create: {
+          email,
+          password,
+          tipo: 'POSTULANTE',
+          activo: true,
+        },
+      });
 
-  await prisma.referencia.createMany({
-    data: [
-      {
-        postulanteId: postulante.id,
-        tipo: 'LABORAL',
-        nombre: 'Laura Martínez',
-        relacion: 'Encargada, Supermercado El Centro',
-        telefono: '099555666',
-        orden: 0,
-      },
-      {
-        postulanteId: postulante.id,
-        tipo: 'PERSONAL',
-        nombre: 'Carlos Rodríguez',
-        relacion: 'Vecino',
-        telefono: '098777888',
-        orden: 1,
-      },
-    ],
-  });
-  return { postulante };
+      usuarioId = usuario.id;
+    }
+
+    const datos = {
+      nombre: perfil.nombre,
+      apellido: perfil.apellido,
+      telefono: index === 0 ? '098123456' : `099${String(100000 + index)}`,
+      direccion: perfil.ciudad,
+      fechaNacimiento: new Date(perfil.nacimiento),
+      otros: perfil.otros,
+      visibleParaEmpresas: perfil.visible,
+    };
+
+    const postulante = await prisma.$transaction(async (tx) => {
+      const candidato = await tx.postulante.upsert({
+        where: { usuarioId },
+        update: datos,
+        create: {
+          usuarioId,
+          ...datos,
+        },
+      });
+
+      await tx.estudio.deleteMany({
+        where: { postulanteId: candidato.id },
+      });
+
+      await tx.experienciaLaboral.deleteMany({
+        where: { postulanteId: candidato.id },
+      });
+
+      await tx.referencia.deleteMany({
+        where: { postulanteId: candidato.id },
+      });
+
+      const anioNacimiento = new Date(perfil.nacimiento).getUTCFullYear();
+
+      const anioEgreso = anioNacimiento + 18;
+      const anioCurso = anioEgreso + 1;
+      const anioTrabajo = anioCurso + 1;
+
+      await tx.estudio.createMany({
+        data: [
+          {
+            postulanteId: candidato.id,
+            tipo: 'CURRICULAR',
+            institucion: `Liceo de ${perfil.ciudad}`,
+            titulo: 'Bachillerato completo',
+            fechaInicio: new Date(`${anioEgreso - 3}-03-01`),
+            fechaFin: new Date(`${anioEgreso}-12-01`),
+            orden: 0,
+          },
+          {
+            postulanteId: candidato.id,
+            tipo:
+              perfil.institucion === 'INEFOP' ? 'NO_CURRICULAR' : 'CURRICULAR',
+            institucion: perfil.institucion,
+            titulo: perfil.curso,
+            fechaInicio: new Date(`${anioCurso}-03-01`),
+            fechaFin: new Date(`${anioCurso}-12-01`),
+            orden: 1,
+          },
+        ],
+      });
+
+      await tx.experienciaLaboral.create({
+        data: {
+          postulanteId: candidato.id,
+          empresa: perfil.empresa,
+          cargo: perfil.cargo,
+          fechaInicio: new Date(`${anioTrabajo}-02-01`),
+          fechaFin: new Date(`${anioTrabajo + 1}-11-01`),
+          tareas: perfil.tareas,
+          orden: 0,
+        },
+      });
+
+      await tx.referencia.createMany({
+        data: [
+          {
+            postulanteId: candidato.id,
+            tipo: 'LABORAL',
+            nombre: perfil.referencia,
+            relacion: `Supervisor/a - ${perfil.empresa}`,
+            orden: 0,
+          },
+          {
+            postulanteId: candidato.id,
+            tipo: 'PERSONAL',
+            nombre: 'Alejandro Ramos',
+            relacion: 'Conocido personal',
+            orden: 1,
+          },
+        ],
+      });
+
+      return candidato;
+    });
+
+    postulantes.push(postulante);
+  }
+
+  console.log(
+    `Seed de postulantes: ${postulantes.length} perfiles preparados.`,
+  );
+
+  return {
+    postulante: postulantes[0],
+    postulantes,
+  };
 }

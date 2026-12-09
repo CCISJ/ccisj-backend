@@ -3,7 +3,14 @@ import argon2 from 'argon2';
 import type { PrismaClient } from '../../src/generated/prisma/client';
 
 export async function seedUsers(prisma: PrismaClient) {
-  const password = await argon2.hash('1234');
+  const demoPassword = process.env.DEMO_PASSWORD;
+
+  if (!demoPassword) {
+    throw new Error('Falta configurar DEMO_PASSWORD.');
+  }
+
+  const password = await argon2.hash(demoPassword);
+
   const [admin, usuarioSocio, usuarioDirectivo, usuarioPostulante] =
     await Promise.all([
       prisma.usuario.upsert({
@@ -17,6 +24,7 @@ export async function seedUsers(prisma: PrismaClient) {
           email: 'admin@ccisj.uy',
           password,
           tipo: 'ADMIN',
+          activo: true,
         },
       }),
 
@@ -31,6 +39,7 @@ export async function seedUsers(prisma: PrismaClient) {
           email: 'empresa@ccisj.uy',
           password,
           tipo: 'SOCIO',
+          activo: true,
         },
       }),
 
@@ -45,6 +54,7 @@ export async function seedUsers(prisma: PrismaClient) {
           email: 'directivo@ccisj.uy',
           password,
           tipo: 'SOCIO',
+          activo: true,
         },
       }),
 
@@ -59,8 +69,15 @@ export async function seedUsers(prisma: PrismaClient) {
           email: 'postulante@ccisj.uy',
           password,
           tipo: 'POSTULANTE',
+          activo: true,
         },
       }),
     ]);
-  return { admin, usuarioSocio, usuarioDirectivo, usuarioPostulante };
+
+  return {
+    admin,
+    usuarioSocio,
+    usuarioDirectivo,
+    usuarioPostulante,
+  };
 }

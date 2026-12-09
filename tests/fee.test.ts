@@ -1976,7 +1976,7 @@ describe('Resumen de cuotas', () => {
       await generateMonthlyFee(member.socioId, 2026, 9);
 
       const summary = await getFeesDashboardSummary(
-        new Date('2026-10-01T12:00:00Z'),
+        new Date('2026-11-01T12:00:00Z'),
       );
 
       expect(summary.sociosDeudores).toBeGreaterThanOrEqual(1);
