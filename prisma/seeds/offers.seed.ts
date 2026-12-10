@@ -39,7 +39,7 @@ const ofertas = [
     vacantes: 1,
   },
   {
-    empresa: 'Tienda Moderna',
+    empresa: 'Empresa de Prueba SRL',
     titulo: 'Vendedor de mostrador',
     descripcion:
       'Atención al público, asesoramiento comercial, organización de productos y manejo de caja.',
