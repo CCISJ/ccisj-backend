@@ -60,12 +60,13 @@ async function main() {
 
   await seedMembers(prisma, users.usuarioSocio.id, users.usuarioDirectivo.id);
 
+  await seedCategories(prisma);
+
   const { postulantes } = await seedApplicants(
     prisma,
     users.usuarioPostulante.id,
   );
 
-  await seedCategories(prisma);
   await seedCashCategories(prisma);
 
   await seedFeeConfiguration(prisma);

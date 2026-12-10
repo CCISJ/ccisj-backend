@@ -15,6 +15,7 @@ const perfiles = [
     tareas: 'Recepción de mercadería, reposición y control de stock.',
     otros: 'Libreta de conducir categoría A. Disponibilidad horaria completa.',
     referencia: 'Laura Martínez',
+    rubros: ['Logística', 'Ventas'],
     visible: true,
   },
   {
@@ -29,6 +30,7 @@ const perfiles = [
     tareas: 'Gestión documental, atención telefónica y manejo de planillas.',
     otros: 'Buen manejo de Excel y herramientas de oficina.',
     referencia: 'Gabriela Suárez',
+    rubros: ['Administración'],
     visible: true,
   },
   {
@@ -43,6 +45,7 @@ const perfiles = [
     tareas: 'Desarrollo web, mantenimiento de aplicaciones y bases de datos.',
     otros: 'Conocimientos de JavaScript, SQL, Git y desarrollo web.',
     referencia: 'Andrés Morales',
+    rubros: ['Tecnología'],
     visible: true,
   },
   {
@@ -57,6 +60,7 @@ const perfiles = [
     tareas: 'Atención al público, asesoramiento y gestión de caja.',
     otros: 'Disponibilidad para trabajar fines de semana.',
     referencia: 'Natalia Romero',
+    rubros: ['Ventas'],
     visible: true,
   },
   {
@@ -71,6 +75,7 @@ const perfiles = [
     tareas: 'Preparación de pedidos, inventarios y carga de mercadería.',
     otros: 'Experiencia en depósitos y manejo de autoelevadores.',
     referencia: 'Mauricio López',
+    rubros: ['Logística'],
     visible: true,
   },
   {
@@ -85,6 +90,7 @@ const perfiles = [
     tareas: 'Registro de comprobantes, conciliaciones y control de gastos.',
     otros: 'Conocimientos de Excel y sistemas contables.',
     referencia: 'Carolina Viera',
+    rubros: ['Administración', 'Contabilidad'],
     visible: true,
   },
   {
@@ -99,6 +105,7 @@ const perfiles = [
     tareas: 'Reparación de equipos, instalación de software y soporte.',
     otros: 'Conocimientos de redes, Windows y mantenimiento de PC.',
     referencia: 'Facundo Rodríguez',
+    rubros: ['Tecnología'],
     visible: true,
   },
   {
@@ -113,6 +120,7 @@ const perfiles = [
     tareas: 'Atención presencial, consultas y organización de productos.',
     otros: 'Buena comunicación y disponibilidad inmediata.',
     referencia: 'Mariana Díaz',
+    rubros: ['Ventas'],
     visible: true,
   },
   {
@@ -127,6 +135,7 @@ const perfiles = [
     tareas: 'Archivo de documentos, facturación y coordinación de tareas.',
     otros: 'Experiencia en gestión de documentación comercial.',
     referencia: 'Roberto Fernández',
+    rubros: ['Administración'],
     visible: false,
   },
   {
@@ -141,6 +150,7 @@ const perfiles = [
     tareas: 'Atención comercial, gestión de consultas y promoción.',
     otros: 'Conocimientos de redes sociales y comercio electrónico.',
     referencia: 'Daniela Gómez',
+    rubros: ['Ventas'],
     visible: false,
   },
 ];
@@ -158,6 +168,26 @@ export async function seedApplicants(
   const password = await argon2.hash(demoPassword);
 
   const postulantes = [];
+
+  const categorias = await prisma.categoria.findMany({
+    select: {
+      id: true,
+      nombre: true,
+    },
+  });
+
+  const categoriaPorNombre = new Map(
+    categorias.map((categoria) => [categoria.nombre, categoria.id]),
+  );
+
+  // Comprobar que existan todos los rubros antes de crear perfiles.
+  for (const perfil of perfiles) {
+    for (const nombre of perfil.rubros) {
+      if (!categoriaPorNombre.has(nombre)) {
+        throw new Error(`No existe la categoría ${nombre}.`);
+      }
+    }
+  }
 
   for (const [index, perfil] of perfiles.entries()) {
     let usuarioId = usuarioPostulanteId;
@@ -204,6 +234,11 @@ export async function seedApplicants(
         },
       });
 
+      // Eliminar los datos anteriores para evitar duplicados.
+      await tx.postulanteCategoria.deleteMany({
+        where: { postulanteId: candidato.id },
+      });
+
       await tx.estudio.deleteMany({
         where: { postulanteId: candidato.id },
       });
@@ -216,12 +251,29 @@ export async function seedApplicants(
         where: { postulanteId: candidato.id },
       });
 
+      // Rubros de interés.
+      await tx.postulanteCategoria.createMany({
+        data: perfil.rubros.map((nombre) => {
+          const categoriaId = categoriaPorNombre.get(nombre);
+
+          if (categoriaId === undefined) {
+            throw new Error(`No existe la categoría ${nombre}.`);
+          }
+
+          return {
+            postulanteId: candidato.id,
+            categoriaId,
+          };
+        }),
+      });
+
       const anioNacimiento = new Date(perfil.nacimiento).getUTCFullYear();
 
       const anioEgreso = anioNacimiento + 18;
       const anioCurso = anioEgreso + 1;
       const anioTrabajo = anioCurso + 1;
 
+      // Estudios.
       await tx.estudio.createMany({
         data: [
           {
@@ -246,6 +298,7 @@ export async function seedApplicants(
         ],
       });
 
+      // Experiencia laboral.
       await tx.experienciaLaboral.create({
         data: {
           postulanteId: candidato.id,
@@ -258,6 +311,7 @@ export async function seedApplicants(
         },
       });
 
+      // Referencias laborales y personales.
       await tx.referencia.createMany({
         data: [
           {
@@ -265,6 +319,7 @@ export async function seedApplicants(
             tipo: 'LABORAL',
             nombre: perfil.referencia,
             relacion: `Supervisor/a - ${perfil.empresa}`,
+            telefono: `090${String(100000 + index)}`,
             orden: 0,
           },
           {
@@ -272,6 +327,7 @@ export async function seedApplicants(
             tipo: 'PERSONAL',
             nombre: 'Alejandro Ramos',
             relacion: 'Conocido personal',
+            telefono: `090${String(200000 + index)}`,
             orden: 1,
           },
         ],
@@ -286,6 +342,15 @@ export async function seedApplicants(
   console.log(
     `Seed de postulantes: ${postulantes.length} perfiles preparados.`,
   );
+
+  console.log(
+    `Rubros de interés: ${perfiles.reduce(
+      (total, perfil) => total + perfil.rubros.length,
+      0,
+    )} asociaciones.`,
+  );
+
+  console.log(`Referencias con teléfono: ${postulantes.length * 2}.`);
 
   return {
     postulante: postulantes[0],
