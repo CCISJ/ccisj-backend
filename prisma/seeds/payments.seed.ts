@@ -219,6 +219,45 @@ export async function seedPayments(prisma: PrismaClient) {
           data: detallesNuevos,
         });
 
+        await tx.pagoCuota.updateMany({
+          where: {
+            id: {
+              in: pagos.map((pago) => pago.id),
+            },
+          },
+          data: {
+            observaciones: null,
+          },
+        });
+
+        const pagosParciales = lote
+          .filter(
+            (item) =>
+              item.pagadoAnterior + item.importe < item.totalCuota - 0.001,
+          )
+          .map((item) => {
+            const pagoId = pagosPorMarca.get(item.marca);
+
+            if (pagoId === undefined) {
+              throw new Error(`No se encontró el pago ${item.marca}`);
+            }
+
+            return pagoId;
+          });
+
+        if (pagosParciales.length > 0) {
+          await tx.pagoCuota.updateMany({
+            where: {
+              id: {
+                in: pagosParciales,
+              },
+            },
+            data: {
+              observaciones: 'Pago parcial de cuota social',
+            },
+          });
+        }
+
         // Crear los ingresos correspondientes en Caja.
         await tx.movimientoCaja.createMany({
           data: lote.map((item) => {

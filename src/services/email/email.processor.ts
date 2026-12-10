@@ -39,7 +39,7 @@ export async function processPendingEmails(limit = 50) {
         to: email.destinatario,
         subject: email.asunto,
         html: email.contenidoHtml,
-        idempotencyKey: `ccisj-email-${email.id}`,
+        idempotencyKey: `ccisj-email-${email.id}-${email.fechaCreacion.getTime()}`,
       });
 
       await emailRepository.markAsSent(email.id, result?.id ?? null);

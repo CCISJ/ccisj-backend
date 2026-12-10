@@ -68,6 +68,53 @@ export async function seedFeeConfiguration(prisma: PrismaClient) {
     creadas += resultado.count;
   }
 
+  const socioAjuste = await prisma.socio.findFirstOrThrow({
+    where: {
+      razonSocial: 'Empresa de Prueba SRL',
+    },
+    select: {
+      id: true,
+    },
+  });
+
+  const fechaDesde = new Date(Date.UTC(anio, mes, 1));
+  const fechaHasta = new Date(Date.UTC(anio, mes + 1, 0));
+
+  const ajusteExistente = await prisma.ajusteCuotaSocio.findFirst({
+    where: {
+      socioId: socioAjuste.id,
+      tipo: 'DESCUENTO',
+      fechaDesde,
+      fechaHasta,
+      motivo: 'Bonificación especial de cuota social',
+    },
+  });
+
+  const datosAjuste = {
+    socioId: socioAjuste.id,
+    tipo: 'DESCUENTO' as const,
+    importe: 100,
+    fechaDesde,
+    fechaHasta,
+    motivo: 'Bonificación especial de cuota social',
+    activo: true,
+  };
+
+  if (ajusteExistente) {
+    await prisma.ajusteCuotaSocio.update({
+      where: {
+        id: ajusteExistente.id,
+      },
+      data: datosAjuste,
+    });
+  } else {
+    await prisma.ajusteCuotaSocio.create({
+      data: datosAjuste,
+    });
+  }
+
+  console.log('Ajuste individual de cuota preparado.');
+
   console.log(
     `Seed de cuotas: ${creadas} creadas, ` +
       `${cuotas.length - creadas} ya existentes.`,
